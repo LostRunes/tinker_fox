@@ -1,0 +1,35 @@
+# Tinker Fox simulated boards: sketches compile to WebAssembly (wasm32-wasi) with Zig's clang
+# against an Arduino-compatible core whose hardware calls go to the simulator (cores/tinkerfox/tf_hal.h).
+#
+# The compiler location is passed on the command line as tinkerfox.zig.path (see scripts/compiler.mjs).
+
+name=Tinker Fox simulated boards
+version=1.0.0
+
+tinkerfox.zig.path=
+compiler.zig="{tinkerfox.zig.path}zig"
+compiler.target=-target wasm32-wasi
+compiler.warning_flags=-w
+compiler.common.flags=-I"{build.core.path}/api" -O2 -g0 -ffunction-sections -fdata-sections -MMD -mbulk-memory -fno-stack-protector -Wno-builtin-macro-redefined "-D__DATE__=\"Jan  1 2026\"" "-D__TIME__=\"00:00:00\""
+compiler.c.flags=-c {compiler.common.flags} -std=gnu11
+compiler.cpp.flags=-c {compiler.common.flags} -std=gnu++17 -fno-exceptions -fno-rtti -fno-threadsafe-statics
+compiler.defines=-DARDUINO={runtime.ide.version} -DARDUINO_{build.board} -DARDUINO_ARCH_{build.arch} -DTINKERFOX -DF_CPU={build.f_cpu} {build.extra_flags}
+compiler.ldflags=-Wl,--gc-sections -Wl,--export=tf_dispatch_interrupt -Wl,--export=tf_task_entry -Wl,--export=__stack_pointer -Wl,-z,stack-size=262144 -Wl,--initial-memory=8388608 -Wl,--max-memory=67108864
+
+recipe.c.o.pattern={compiler.zig} cc {compiler.target} {compiler.c.flags} {compiler.warning_flags} {compiler.defines} {includes} "{source_file}" -o "{object_file}"
+recipe.cpp.o.pattern={compiler.zig} c++ {compiler.target} {compiler.cpp.flags} {compiler.warning_flags} {compiler.defines} {includes} "{source_file}" -o "{object_file}"
+recipe.S.o.pattern={compiler.zig} cc {compiler.target} {compiler.c.flags} {compiler.defines} {includes} "{source_file}" -o "{object_file}"
+recipe.ar.pattern={compiler.zig} ar rcs "{archive_file_path}" "{object_file}"
+recipe.c.combine.pattern={compiler.zig} c++ {compiler.target} -O2 {compiler.ldflags} -o "{build.path}/{build.project_name}.wasm" {object_files} "{archive_file_path}"
+
+# The simulator loads the .wasm as the board's flash image (.bin).
+recipe.objcopy.bin.pattern=cmd /C copy /Y "{build.path}\{build.project_name}.wasm" "{build.path}\{build.project_name}.bin"
+recipe.objcopy.bin.pattern.linux=cp "{build.path}/{build.project_name}.wasm" "{build.path}/{build.project_name}.bin"
+recipe.objcopy.bin.pattern.macosx=cp "{build.path}/{build.project_name}.wasm" "{build.path}/{build.project_name}.bin"
+
+recipe.size.pattern={compiler.zig} version
+recipe.size.regex=^$
+recipe.size.regex.data=^$
+
+tools.none.upload.pattern=
+upload.tool.default=none

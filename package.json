@@ -1,0 +1,43 @@
+{
+  "name": "tinker-fox",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "setup:arduino": "node scripts/setup-arduino.mjs",
+    "test": "tsx scripts/test-parts.ts && tsx scripts/test-wiring.ts && tsx scripts/test-protoboards.ts && tsx scripts/test-snap.ts && tsx scripts/test-render.tsx && tsx scripts/test-sim.ts && tsx scripts/test-inputs.ts && tsx scripts/test-analog.ts && tsx scripts/test-analog2.ts && tsx scripts/test-logic.ts && tsx scripts/test-modules.ts && tsx scripts/test-modules2.ts && tsx scripts/test-displays2.ts && tsx scripts/test-displays3.ts && tsx scripts/test-uart.ts && tsx scripts/test-mega.ts && tsx scripts/test-pico.ts && tsx scripts/test-nano-rp2040.ts && tsx scripts/test-attiny.ts && tsx scripts/test-avr-classic.ts && tsx scripts/test-8051.ts && tsx scripts/test-stm8.ts && tsx scripts/test-32u4.ts && tsx scripts/test-esp32.ts && tsx scripts/test-esp32-libs.ts && tsx scripts/test-freertos.ts && tsx scripts/test-esp32-sleep.ts && tsx scripts/test-esp32-family.ts && tsx scripts/test-boards13.ts && tsx scripts/test-esp-composite.ts && tsx scripts/test-heltec.ts && tsx scripts/test-esp32-wifi.ts && tsx scripts/test-ble.ts && tsx scripts/test-esp8266.ts && tsx scripts/test-rpi.ts && tsx scripts/test-sbc.ts && tsx scripts/test-pyboard.ts && tsx scripts/test-picow.ts && tsx scripts/test-pi-display.ts && tsx scripts/test-fpga.ts && tsx scripts/test-stm32.ts && tsx scripts/test-stm32-boards.ts && tsx scripts/test-api-boards.ts && tsx scripts/test-microbit.ts && tsx scripts/test-sensors4.ts && tsx scripts/test-sensors5.ts && tsx scripts/test-sensors-i2c.ts && tsx scripts/test-sensors-i2c2.ts && tsx scripts/test-sensors-i2c3.ts && tsx scripts/test-sensors-i2c4.ts && tsx scripts/test-semis2.ts && tsx scripts/test-power2.ts && tsx scripts/test-parts3.ts && tsx scripts/test-modules3.ts && tsx scripts/test-actuators3.ts && tsx scripts/test-modules4.ts && tsx scripts/test-io-chips.ts && tsx scripts/test-wave6.ts && tsx scripts/test-wave7.ts && tsx scripts/test-wave8.ts && tsx scripts/test-instruments2.ts && tsx scripts/test-extras.ts && tsx scripts/test-misc2.ts && tsx scripts/test-rf433.ts && tsx scripts/test-wave8b.ts && tsx scripts/test-shields.ts && tsx scripts/test-batch9.ts && tsx scripts/test-batch10.ts && tsx scripts/test-batch11.ts && tsx scripts/test-flight.ts && tsx scripts/test-drone2.ts && tsx scripts/test-batch12.ts && tsx scripts/test-batch15.ts && tsx scripts/test-batch16.ts && tsx scripts/test-batch17.ts && tsx scripts/test-batch18.ts && tsx scripts/test-batch19.ts && tsx scripts/test-batch20.ts && tsx scripts/test-camera.ts && tsx scripts/test-ethernet.ts && tsx scripts/test-enc28j60.ts && tsx scripts/test-usb-host.ts && tsx scripts/test-at-wifi.ts && tsx scripts/test-sd.ts && tsx scripts/test-ch376.ts && tsx scripts/test-rf24.ts && tsx scripts/test-examples.ts && tsx scripts/test-perf.ts",
+    "desktop": "tauri dev",
+    "desktop:build": "tauri build",
+    "e2e:desktop": "node scripts/e2e-desktop.mjs",
+    "catalog": "node scripts/catalog-counts.mjs"
+  },
+  "dependencies": {
+    "@fontsource/nunito": "^5.3.0",
+    "@fontsource/pixelify-sans": "^5.3.0",
+    "@fontsource/vt323": "^5.3.0",
+    "@monaco-editor/react": "^4.7.0",
+    "@tauri-apps/api": "^2.12.2",
+    "@tauri-apps/plugin-dialog": "^2.8.1",
+    "avr8js": "^0.21.1",
+    "monaco-editor": "^0.57.0",
+    "pyodide": "314.0.7",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "rp2040js": "^1.4.0",
+    "zustand": "^5.0.15"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.1",
+    "@types/node": "^26.6.5",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.1.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.4"
+  }
+}

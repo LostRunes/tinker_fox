@@ -1,0 +1,441 @@
+# Boards simulated at the Arduino-API level (see platform.txt).
+
+esp32.name=ESP32 Dev Module (Tinker Fox)
+esp32.build.board=ESP32_DEV
+esp32.build.core=tinkerfox
+esp32.build.variant=esp32
+esp32.build.f_cpu=240000000L
+esp32.build.extra_flags=-DESP32 -DCONFIG_IDF_TARGET_ESP32=1 -DARDUINO_ARCH_ESP32 -DESP_PLATFORM
+esp32.upload.tool=none
+esp32.upload.maximum_size=1310720
+esp32.upload.maximum_data_size=327680
+
+esp32s3.name=ESP32-S3 Dev Module (Tinker Fox)
+esp32s3.build.board=ESP32S3_DEV
+esp32s3.build.core=tinkerfox
+esp32s3.build.variant=esp32s3
+esp32s3.build.f_cpu=240000000L
+esp32s3.build.extra_flags=-DESP32 -DCONFIG_IDF_TARGET_ESP32S3=1 -DARDUINO_ARCH_ESP32 -DESP_PLATFORM -DARDUINO_USB_CDC_ON_BOOT=1 -DSOC_GPIO_PIN_COUNT=49
+esp32s3.upload.tool=none
+esp32s3.upload.maximum_size=3342336
+esp32s3.upload.maximum_data_size=327680
+
+esp32c3.name=ESP32-C3 SuperMini (Tinker Fox)
+esp32c3.build.board=NOLOGO_ESP32C3_SUPER_MINI
+esp32c3.build.core=tinkerfox
+esp32c3.build.variant=esp32c3
+esp32c3.build.f_cpu=160000000L
+esp32c3.build.extra_flags=-DESP32 -DCONFIG_IDF_TARGET_ESP32C3=1 -DARDUINO_ARCH_ESP32 -DESP_PLATFORM -DARDUINO_USB_CDC_ON_BOOT=1 -DSOC_GPIO_PIN_COUNT=22
+esp32c3.upload.tool=none
+esp32c3.upload.maximum_size=1310720
+esp32c3.upload.maximum_data_size=327680
+
+xiao_esp32c3.name=Seeed XIAO ESP32C3 (Tinker Fox)
+xiao_esp32c3.build.board=XIAO_ESP32C3
+xiao_esp32c3.build.core=tinkerfox
+xiao_esp32c3.build.variant=xiao_esp32c3
+xiao_esp32c3.build.f_cpu=160000000L
+xiao_esp32c3.build.extra_flags=-DESP32 -DCONFIG_IDF_TARGET_ESP32C3=1 -DARDUINO_ARCH_ESP32 -DESP_PLATFORM -DARDUINO_USB_CDC_ON_BOOT=1 -DSOC_GPIO_PIN_COUNT=22
+xiao_esp32c3.upload.tool=none
+xiao_esp32c3.upload.maximum_size=1310720
+xiao_esp32c3.upload.maximum_data_size=327680
+
+nodemcuv2.name=NodeMCU 1.0 (ESP-12E, Tinker Fox)
+nodemcuv2.build.board=ESP8266_NODEMCU_ESP12E
+nodemcuv2.build.core=tinkerfox
+nodemcuv2.build.variant=nodemcu
+nodemcuv2.build.f_cpu=80000000L
+nodemcuv2.build.extra_flags=-DESP8266 -DARDUINO_ARCH_ESP8266 -DARDUINO_ESP8266_NODEMCU_ESP12E
+nodemcuv2.upload.tool=none
+nodemcuv2.upload.maximum_size=1044464
+nodemcuv2.upload.maximum_data_size=81920
+
+d1_mini.name=Wemos D1 mini (Tinker Fox)
+d1_mini.build.board=ESP8266_WEMOS_D1MINI
+d1_mini.build.core=tinkerfox
+d1_mini.build.variant=d1_mini
+d1_mini.build.f_cpu=80000000L
+d1_mini.build.extra_flags=-DESP8266 -DARDUINO_ARCH_ESP8266 -DARDUINO_ESP8266_WEMOS_D1MINI
+d1_mini.upload.tool=none
+d1_mini.upload.maximum_size=1044464
+d1_mini.upload.maximum_data_size=81920
+
+esp01.name=ESP-01 / ESP-01S (Tinker Fox)
+esp01.build.board=ESP8266_ESP01
+esp01.build.core=tinkerfox
+esp01.build.variant=esp01
+esp01.build.f_cpu=80000000L
+esp01.build.extra_flags=-DESP8266 -DARDUINO_ARCH_ESP8266 -DARDUINO_ESP8266_ESP01
+esp01.upload.tool=none
+esp01.upload.maximum_size=761840
+esp01.upload.maximum_data_size=81920
+
+bluepill.name=STM32 Blue Pill F103C8 (Tinker Fox)
+bluepill.build.board=BLUEPILL_F103C8
+bluepill.build.core=tinkerfox
+bluepill.build.variant=bluepill
+bluepill.build.f_cpu=72000000L
+bluepill.build.extra_flags=-DARDUINO_ARCH_STM32 -DSTM32F1xx -DSTM32F103xB
+bluepill.upload.tool=none
+bluepill.upload.maximum_size=65536
+bluepill.upload.maximum_data_size=20480
+
+blackpill_f411.name=STM32 Black Pill F411CE (Tinker Fox)
+blackpill_f411.build.board=BLACKPILL_F411CE
+blackpill_f411.build.core=tinkerfox
+blackpill_f411.build.variant=blackpill_f411
+blackpill_f411.build.f_cpu=100000000L
+blackpill_f411.build.extra_flags=-DARDUINO_ARCH_STM32 -DSTM32F4xx -DSTM32F411xE
+blackpill_f411.upload.tool=none
+blackpill_f411.upload.maximum_size=524288
+blackpill_f411.upload.maximum_data_size=131072
+
+lolin_s2_mini.name=WEMOS LOLIN S2 Mini (Tinker Fox)
+lolin_s2_mini.build.board=LOLIN_S2_MINI
+lolin_s2_mini.build.core=tinkerfox
+lolin_s2_mini.build.variant=lolin_s2_mini
+lolin_s2_mini.build.f_cpu=240000000L
+lolin_s2_mini.build.extra_flags=-DESP32 -DARDUINO_ARCH_ESP32 -DESP_PLATFORM -DCONFIG_IDF_TARGET_ESP32S2=1 -DARDUINO_USB_CDC_ON_BOOT=1 -DSOC_GPIO_PIN_COUNT=47
+lolin_s2_mini.upload.tool=none
+lolin_s2_mini.upload.maximum_size=1310720
+lolin_s2_mini.upload.maximum_data_size=327680
+
+esp32c6.name=ESP32-C6 DevKitC-1 (Tinker Fox)
+esp32c6.build.board=ESP32C6
+esp32c6.build.core=tinkerfox
+esp32c6.build.variant=esp32c6
+esp32c6.build.f_cpu=160000000L
+esp32c6.build.extra_flags=-DESP32 -DARDUINO_ARCH_ESP32 -DESP_PLATFORM -DCONFIG_IDF_TARGET_ESP32C6=1 -DSOC_GPIO_PIN_COUNT=31
+esp32c6.upload.tool=none
+esp32c6.upload.maximum_size=1310720
+esp32c6.upload.maximum_data_size=327680
+
+esp32c6_supermini.name=ESP32-C6 SuperMini (Tinker Fox)
+esp32c6_supermini.build.board=ESP32C6_SUPERMINI
+esp32c6_supermini.build.core=tinkerfox
+esp32c6_supermini.build.variant=esp32c6_supermini
+esp32c6_supermini.build.f_cpu=160000000L
+esp32c6_supermini.build.extra_flags=-DESP32 -DARDUINO_ARCH_ESP32 -DESP_PLATFORM -DCONFIG_IDF_TARGET_ESP32C6=1 -DARDUINO_USB_CDC_ON_BOOT=1 -DSOC_GPIO_PIN_COUNT=31
+esp32c6_supermini.upload.tool=none
+esp32c6_supermini.upload.maximum_size=1310720
+esp32c6_supermini.upload.maximum_data_size=327680
+
+esp32h2.name=ESP32-H2 DevKitM-1 (Tinker Fox)
+esp32h2.build.board=ESP32H2
+esp32h2.build.core=tinkerfox
+esp32h2.build.variant=esp32h2
+esp32h2.build.f_cpu=96000000L
+esp32h2.build.extra_flags=-DESP32 -DARDUINO_ARCH_ESP32 -DESP_PLATFORM -DCONFIG_IDF_TARGET_ESP32H2=1 -DSOC_GPIO_PIN_COUNT=28
+esp32h2.upload.tool=none
+esp32h2.upload.maximum_size=1310720
+esp32h2.upload.maximum_data_size=327680
+
+nano_esp32.name=Arduino Nano ESP32 (Tinker Fox)
+nano_esp32.build.board=NANO_ESP32
+nano_esp32.build.core=tinkerfox
+nano_esp32.build.variant=nano_esp32
+nano_esp32.build.f_cpu=240000000L
+nano_esp32.build.extra_flags=-DESP32 -DARDUINO_ARCH_ESP32 -DESP_PLATFORM -DCONFIG_IDF_TARGET_ESP32S3=1 -DARDUINO_USB_CDC_ON_BOOT=1 -DSOC_GPIO_PIN_COUNT=49 -DARDUINO_NANO_ESP32 -DTF_PIN_REMAP
+nano_esp32.upload.tool=none
+nano_esp32.upload.maximum_size=3342336
+nano_esp32.upload.maximum_data_size=327680
+
+stm32f103_large.name=STM32F103 large-pin dev board (RCT6 / RBT6 / VET6 / ZET6) (Tinker Fox)
+stm32f103_large.build.board=STM32F103_LARGE
+stm32f103_large.build.core=tinkerfox
+stm32f103_large.build.variant=stm32f103_large
+stm32f103_large.build.f_cpu=72000000L
+stm32f103_large.build.extra_flags=-DARDUINO_ARCH_STM32 -DSTM32F1xx -DSTM32F103xE
+stm32f103_large.upload.tool=none
+stm32f103_large.upload.maximum_size=524288
+stm32f103_large.upload.maximum_data_size=65536
+
+stm32f407ve.name=STM32F407VET6 board (STM32_F4VE) (Tinker Fox)
+stm32f407ve.build.board=STM32F407VE
+stm32f407ve.build.core=tinkerfox
+stm32f407ve.build.variant=stm32f407ve
+stm32f407ve.build.f_cpu=168000000L
+stm32f407ve.build.extra_flags=-DARDUINO_ARCH_STM32 -DSTM32F4xx -DSTM32F407xx
+stm32f407ve.upload.tool=none
+stm32f407ve.upload.maximum_size=524288
+stm32f407ve.upload.maximum_data_size=131072
+
+nucleo_f103rb.name=STM32 Nucleo-64 (F103RB) (Tinker Fox)
+nucleo_f103rb.build.board=NUCLEO_F103RB
+nucleo_f103rb.build.core=tinkerfox
+nucleo_f103rb.build.variant=nucleo_f103rb
+nucleo_f103rb.build.f_cpu=72000000L
+nucleo_f103rb.build.extra_flags=-DARDUINO_ARCH_STM32 -DSTM32F1xx -DSTM32F103xB -DTF_PIN_REMAP
+nucleo_f103rb.upload.tool=none
+nucleo_f103rb.upload.maximum_size=131072
+nucleo_f103rb.upload.maximum_data_size=65536
+
+nucleo_f401re.name=STM32 Nucleo-64 (F401RE) (Tinker Fox)
+nucleo_f401re.build.board=NUCLEO_F401RE
+nucleo_f401re.build.core=tinkerfox
+nucleo_f401re.build.variant=nucleo_f401re
+nucleo_f401re.build.f_cpu=84000000L
+nucleo_f401re.build.extra_flags=-DARDUINO_ARCH_STM32 -DSTM32F4xx -DSTM32F401xE -DTF_PIN_REMAP
+nucleo_f401re.upload.tool=none
+nucleo_f401re.upload.maximum_size=524288
+nucleo_f401re.upload.maximum_data_size=65536
+
+nucleo_f446re.name=STM32 Nucleo-64 (F446RE) (Tinker Fox)
+nucleo_f446re.build.board=NUCLEO_F446RE
+nucleo_f446re.build.core=tinkerfox
+nucleo_f446re.build.variant=nucleo_f446re
+nucleo_f446re.build.f_cpu=180000000L
+nucleo_f446re.build.extra_flags=-DARDUINO_ARCH_STM32 -DSTM32F4xx -DSTM32F446xx -DTF_PIN_REMAP
+nucleo_f446re.upload.tool=none
+nucleo_f446re.upload.maximum_size=524288
+nucleo_f446re.upload.maximum_data_size=65536
+
+nucleo_f756zg.name=STM32 Nucleo-144 (F756ZG) (Tinker Fox)
+nucleo_f756zg.build.board=NUCLEO_F756ZG
+nucleo_f756zg.build.core=tinkerfox
+nucleo_f756zg.build.variant=nucleo_f756zg
+nucleo_f756zg.build.f_cpu=216000000L
+nucleo_f756zg.build.extra_flags=-DARDUINO_ARCH_STM32 -DSTM32F7xx -DSTM32F756xx -DTF_PIN_REMAP
+nucleo_f756zg.upload.tool=none
+nucleo_f756zg.upload.maximum_size=1048576
+nucleo_f756zg.upload.maximum_data_size=327680
+
+disco_f407.name=STM32F4 Discovery (F407G-DISC1 / F411E-DISCO) (Tinker Fox)
+disco_f407.build.board=DISCO_F407
+disco_f407.build.core=tinkerfox
+disco_f407.build.variant=disco_f407
+disco_f407.build.f_cpu=168000000L
+disco_f407.build.extra_flags=-DARDUINO_ARCH_STM32 -DSTM32F4xx -DSTM32F407xx
+disco_f407.upload.tool=none
+disco_f407.upload.maximum_size=1048576
+disco_f407.upload.maximum_data_size=131072
+
+disco_f051.name=STM32F0 Discovery (F051R8) (Tinker Fox)
+disco_f051.build.board=DISCO_F051
+disco_f051.build.core=tinkerfox
+disco_f051.build.variant=disco_f051
+disco_f051.build.f_cpu=48000000L
+disco_f051.build.extra_flags=-DARDUINO_ARCH_STM32 -DSTM32F0xx -DSTM32F051x8
+disco_f051.upload.tool=none
+disco_f051.upload.maximum_size=65536
+disco_f051.upload.maximum_data_size=8192
+
+stm32f030f4.name=STM32F030F4P6 core board (TSSOP-20) (Tinker Fox)
+stm32f030f4.build.board=STM32F030F4
+stm32f030f4.build.core=tinkerfox
+stm32f030f4.build.variant=stm32f030f4
+stm32f030f4.build.f_cpu=48000000L
+stm32f030f4.build.extra_flags=-DARDUINO_ARCH_STM32 -DSTM32F0xx -DSTM32F030x6
+stm32f030f4.upload.tool=none
+stm32f030f4.upload.maximum_size=16384
+stm32f030f4.upload.maximum_data_size=4096
+
+stm32g030f6.name=STM32G030F6P6 mini board (7Semi Anchor) (Tinker Fox)
+stm32g030f6.build.board=STM32G030F6
+stm32g030f6.build.core=tinkerfox
+stm32g030f6.build.variant=stm32g030f6
+stm32g030f6.build.f_cpu=64000000L
+stm32g030f6.build.extra_flags=-DARDUINO_ARCH_STM32 -DSTM32G0xx -DSTM32G030xx
+stm32g030f6.upload.tool=none
+stm32g030f6.upload.maximum_size=32768
+stm32g030f6.upload.maximum_data_size=8192
+
+due.name=Arduino Due (SAM3X8E) (Tinker Fox)
+due.build.board=DUE
+due.build.core=tinkerfox
+due.build.variant=due
+due.build.f_cpu=84000000L
+due.build.extra_flags=-DARDUINO_ARCH_SAM -D__SAM3X8E__ -DARDUINO_SAM_DUE
+due.upload.tool=none
+due.upload.maximum_size=524288
+due.upload.maximum_data_size=98304
+
+uno_r4_minima.name=Arduino UNO R4 Minima (RA4M1) (Tinker Fox)
+uno_r4_minima.build.board=UNO_R4_MINIMA
+uno_r4_minima.build.core=tinkerfox
+uno_r4_minima.build.variant=uno_r4_minima
+uno_r4_minima.build.f_cpu=48000000L
+uno_r4_minima.build.extra_flags=-DARDUINO_ARCH_RENESAS -DARDUINO_ARCH_RENESAS_UNO -DARDUINO_UNOR4_MINIMA
+uno_r4_minima.upload.tool=none
+uno_r4_minima.upload.maximum_size=262144
+uno_r4_minima.upload.maximum_data_size=32768
+
+uno_r4_wifi.name=Arduino UNO R4 WiFi (RA4M1 + ESP32-S3) (Tinker Fox)
+uno_r4_wifi.build.board=UNO_R4_WIFI
+uno_r4_wifi.build.core=tinkerfox
+uno_r4_wifi.build.variant=uno_r4_wifi
+uno_r4_wifi.build.f_cpu=48000000L
+uno_r4_wifi.build.extra_flags=-DARDUINO_ARCH_RENESAS -DARDUINO_ARCH_RENESAS_UNO -DARDUINO_UNOR4_WIFI -DTF_MATRIX_BASE=100 -DTF_MATRIX_W=12 -DTF_MATRIX_H=8 -DTF_HAS_WIFI
+uno_r4_wifi.upload.tool=none
+uno_r4_wifi.upload.maximum_size=262144
+uno_r4_wifi.upload.maximum_data_size=32768
+
+uno_wifi_rev2.name=Arduino UNO WiFi Rev2 (ATmega4809 + NINA-W102) (Tinker Fox)
+uno_wifi_rev2.build.board=UNO_WIFI_REV2
+uno_wifi_rev2.build.core=tinkerfox
+uno_wifi_rev2.build.variant=uno_wifi_rev2
+uno_wifi_rev2.build.f_cpu=16000000L
+uno_wifi_rev2.build.extra_flags=-DARDUINO_ARCH_MEGAAVR -DARDUINO_AVR_UNO_WIFI_REV2 -DTF_HAS_WIFI
+uno_wifi_rev2.upload.tool=none
+uno_wifi_rev2.upload.maximum_size=49152
+uno_wifi_rev2.upload.maximum_data_size=6144
+
+nano_33_iot.name=Arduino Nano 33 IoT (SAMD21 + NINA-W102) (Tinker Fox)
+nano_33_iot.build.board=NANO_33_IOT
+nano_33_iot.build.core=tinkerfox
+nano_33_iot.build.variant=nano_33_iot
+nano_33_iot.build.f_cpu=48000000L
+nano_33_iot.build.extra_flags=-DARDUINO_ARCH_SAMD -DARDUINO_SAMD_NANO_33_IOT -DTF_HAS_WIFI
+nano_33_iot.upload.tool=none
+nano_33_iot.upload.maximum_size=262144
+nano_33_iot.upload.maximum_data_size=32768
+
+nano_33_ble.name=Arduino Nano 33 BLE Sense Rev2 (nRF52840) (Tinker Fox)
+nano_33_ble.build.board=NANO_33_BLE
+nano_33_ble.build.core=tinkerfox
+nano_33_ble.build.variant=nano_33_ble
+nano_33_ble.build.f_cpu=64000000L
+nano_33_ble.build.extra_flags=-DARDUINO_ARCH_MBED -DARDUINO_ARCH_NRF52840 -DARDUINO_ARDUINO_NANO33BLE
+nano_33_ble.upload.tool=none
+nano_33_ble.upload.maximum_size=983040
+nano_33_ble.upload.maximum_data_size=262144
+
+nano_every.name=Arduino Nano Every (ATmega4809) (Tinker Fox)
+nano_every.build.board=NANO_EVERY
+nano_every.build.core=tinkerfox
+nano_every.build.variant=nano_every
+nano_every.build.f_cpu=20000000L
+nano_every.build.extra_flags=-DARDUINO_ARCH_MEGAAVR -DARDUINO_AVR_NANO_EVERY
+nano_every.upload.tool=none
+nano_every.upload.maximum_size=49152
+nano_every.upload.maximum_data_size=6144
+
+xiao_samd21.name=Seeed XIAO SAMD21 (Tinker Fox)
+xiao_samd21.build.board=XIAO_SAMD21
+xiao_samd21.build.core=tinkerfox
+xiao_samd21.build.variant=xiao_samd21
+xiao_samd21.build.f_cpu=48000000L
+xiao_samd21.build.extra_flags=-DARDUINO_ARCH_SAMD -DSEEED_XIAO_M0
+xiao_samd21.upload.tool=none
+xiao_samd21.upload.maximum_size=262144
+xiao_samd21.upload.maximum_data_size=32768
+
+teensy40.name=Teensy 4.0 (i.MX RT1062) (Tinker Fox)
+teensy40.build.board=TEENSY40
+teensy40.build.core=tinkerfox
+teensy40.build.variant=teensy40
+teensy40.build.f_cpu=600000000L
+teensy40.build.extra_flags=-DTEENSYDUINO=159 -D__IMXRT1062__ -DARDUINO_TEENSY40
+teensy40.upload.tool=none
+teensy40.upload.maximum_size=2031616
+teensy40.upload.maximum_data_size=1048576
+
+pico2w.name=Raspberry Pi Pico 2 W (RP2350 + CYW43439) (Tinker Fox)
+pico2w.build.board=PICO2W
+pico2w.build.core=tinkerfox
+pico2w.build.variant=pico2w
+pico2w.build.f_cpu=150000000L
+pico2w.build.extra_flags=-DARDUINO_ARCH_RP2040 -DPICO_RP2350 -DARDUINO_RASPBERRY_PI_PICO_2W -DTF_HAS_WIFI
+pico2w.upload.tool=none
+pico2w.upload.maximum_size=4194304
+pico2w.upload.maximum_data_size=524288
+
+rp2350a_neo.name=RP2350A generic board (SmartElex RP2350A NEO) (Tinker Fox)
+rp2350a_neo.build.board=RP2350A_NEO
+rp2350a_neo.build.core=tinkerfox
+rp2350a_neo.build.variant=rp2350a_neo
+rp2350a_neo.build.f_cpu=150000000L
+rp2350a_neo.build.extra_flags=-DARDUINO_ARCH_RP2040 -DPICO_RP2350
+rp2350a_neo.upload.tool=none
+rp2350a_neo.upload.maximum_size=4194304
+rp2350a_neo.upload.maximum_data_size=524288
+
+ch32v203.name=WeAct CH32V203C8T6 (RISC-V) (Tinker Fox)
+ch32v203.build.board=CH32V203
+ch32v203.build.core=tinkerfox
+ch32v203.build.variant=ch32v203
+ch32v203.build.f_cpu=144000000L
+ch32v203.build.extra_flags=-DARDUINO_ARCH_CH32 -DCH32V20x
+ch32v203.upload.tool=none
+ch32v203.upload.maximum_size=65536
+ch32v203.upload.maximum_data_size=20480
+
+nicenano.name=Pro Micro nRF52840 (nice!nano-style) (Tinker Fox)
+nicenano.build.board=NICENANO
+nicenano.build.core=tinkerfox
+nicenano.build.variant=nicenano
+nicenano.build.f_cpu=64000000L
+nicenano.build.extra_flags=-DARDUINO_ARCH_NRF52 -DNRF52840_XXAA
+nicenano.upload.tool=none
+nicenano.upload.maximum_size=819200
+nicenano.upload.maximum_data_size=262144
+
+nrf51822.name=nRF51822 + LIS3DH wearable beacon module (Tinker Fox)
+nrf51822.build.board=NRF51822
+nrf51822.build.core=tinkerfox
+nrf51822.build.variant=nrf51822
+nrf51822.build.f_cpu=16000000L
+nrf51822.build.extra_flags=-DARDUINO_ARCH_NRF5 -DNRF51
+nrf51822.upload.tool=none
+nrf51822.upload.maximum_size=262144
+nrf51822.upload.maximum_data_size=16384
+
+ch582f.name=WeAct CH582F (RISC-V BLE 5) (Tinker Fox)
+ch582f.build.board=CH582F
+ch582f.build.core=tinkerfox
+ch582f.build.variant=ch582f
+ch582f.build.f_cpu=60000000L
+ch582f.build.extra_flags=-DARDUINO_ARCH_CH58X -DCH582
+ch582f.upload.tool=none
+ch582f.upload.maximum_size=458752
+ch582f.upload.maximum_data_size=32768
+
+msp430g2.name=TI MSP430 LaunchPad (MSP-EXP430G2) (Tinker Fox)
+msp430g2.build.board=MSP430G2
+msp430g2.build.core=tinkerfox
+msp430g2.build.variant=msp430g2
+msp430g2.build.f_cpu=16000000L
+msp430g2.build.extra_flags=-D__MSP430G2553__ -DENERGIA_ARCH_MSP430 -DENERGIA=23
+msp430g2.upload.tool=none
+msp430g2.upload.maximum_size=16384
+msp430g2.upload.maximum_data_size=512
+
+galileo2.name=Intel Galileo Gen 2 (Quark X1000) (Tinker Fox)
+galileo2.build.board=GALILEO2
+galileo2.build.core=tinkerfox
+galileo2.build.variant=galileo2
+galileo2.build.f_cpu=400000000L
+galileo2.build.extra_flags=-DARDUINO_ARCH_X86 -D__ARDUINO_X86__ -DARDUINO_GALILEO
+galileo2.upload.tool=none
+galileo2.upload.maximum_size=8388608
+galileo2.upload.maximum_data_size=262144
+
+microbit_v2.name=BBC micro:bit V2 (Tinker Fox)
+microbit_v2.build.board=BBC_MICROBIT_V2
+microbit_v2.build.core=tinkerfox
+microbit_v2.build.variant=microbit_v2
+microbit_v2.build.f_cpu=64000000L
+microbit_v2.build.extra_flags=-DARDUINO_ARCH_NRF5 -DNRF52833_XXAA -DARDUINO_BBC_MICROBIT_V2
+microbit_v2.upload.tool=none
+microbit_v2.upload.maximum_size=524288
+microbit_v2.upload.maximum_data_size=131072
+
+uno_q.name=Arduino UNO Q (STM32U585 + QRB2210) (Tinker Fox)
+uno_q.build.board=UNO_Q
+uno_q.build.core=tinkerfox
+uno_q.build.variant=uno_q
+uno_q.build.f_cpu=160000000L
+uno_q.build.extra_flags=-DARDUINO_ARCH_ZEPHYR -DARDUINO_UNO_Q -DTF_MATRIX_BASE=100 -DTF_MATRIX_W=13 -DTF_MATRIX_H=8
+uno_q.upload.tool=none
+uno_q.upload.maximum_size=2097152
+uno_q.upload.maximum_data_size=786432
+
+eos_s3.name=QuickLogic Thing Plus EOS S3 (Tinker Fox)
+eos_s3.build.board=EOS_S3
+eos_s3.build.core=tinkerfox
+eos_s3.build.variant=eos_s3
+eos_s3.build.f_cpu=80000000L
+eos_s3.build.extra_flags=-DARDUINO_ARCH_EOSS3
+eos_s3.upload.tool=none
+eos_s3.upload.maximum_size=524288
+eos_s3.upload.maximum_data_size=262144

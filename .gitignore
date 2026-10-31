@@ -1,0 +1,14 @@
+node_modules/
+dist/
+tools/arduino-cli/
+tools/arduino-data/
+tools/arduino-cli.yaml
+src-tauri/target/
+src-tauri/gen/
+tools/sdcc/
+tools/zig
+tools/zig-*/
+tsconfig.tsbuildinfo
+/nul
+release/microsoft-store/*.msix
+release/microsoft-store/build/
