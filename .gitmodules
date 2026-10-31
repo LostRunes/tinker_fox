@@ -1,0 +1,3 @@
+[submodule "release/microsoft-store/privacy-policy-site"]
+	path = release/microsoft-store/privacy-policy-site
+	url = https://github.com/LostRunes/tinkerfox-priv-policy.git
