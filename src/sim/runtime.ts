@@ -139,9 +139,10 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
   }
   if (e.data.type === 'error') {
     console.error('Simulation error:', e.data.message);
-    useSim.setState((s) => ({ log: `${s.log}
-Simulation error: ${e.data.type === 'error' ? e.data.message : ''}
-`, logError: true }));
+    const message = e.data.message;
+    awaitingFrame = false;
+    if (running) stopSimulation();
+    useSim.setState((s) => ({ log: `${s.log}\nSimulation stopped: ${message}\n`, logError: true, bottomTab: 'output' }));
     return;
   }
   awaitingFrame = false;
@@ -161,9 +162,18 @@ Simulation error: ${e.data.type === 'error' ? e.data.message : ''}
   audio.update(useStore.getState().project, states);
 };
 
+/** Bumped by every stop, so a start whose compile finishes after the project was replaced or stopped is dropped. */
+let startGeneration = 0;
+
 export async function startSimulation() {
   if (useSim.getState().compiling) return;
   stopSimulation();
+  const generation = startGeneration;
+  const stale = () => {
+    if (generation === startGeneration) return false;
+    useSim.setState({ compiling: false });
+    return true;
+  };
   audio.resume();
   const project = useStore.getState().project;
   const boards = project.parts.filter((p) => getDef(p.type)?.board);
@@ -183,7 +193,8 @@ export async function startSimulation() {
         ok: false,
         log: String(e),
       }));
-      log += `── ${b.id} (${spec.fqbn}) ──\n${res.log.trim()}\n\n`;
+      if (stale()) return;
+      log +=`── ${b.id} (${spec.fqbn}) ──\n${res.log.trim()}\n\n`;
       const fw = res.ok ? toFirmware(res) : null;
       if (!fw) {
         useSim.setState({ compiling: false, log, logError: true, bottomTab: 'output' });
@@ -203,6 +214,7 @@ export async function startSimulation() {
 }
 
 export function stopSimulation() {
+  startGeneration++;
   running = false;
   post({ type: 'stop' });
   audio.stop();

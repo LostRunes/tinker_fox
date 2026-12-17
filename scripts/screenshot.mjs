@@ -11,6 +11,11 @@ if (!url || !out) {
   process.exit(1);
 }
 
+if (typeof WebSocket === 'undefined') {
+  console.error('This needs Node 22+, or Node 20 with: node --experimental-websocket scripts/screenshot.mjs …');
+  process.exit(1);
+}
+
 const candidates = [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe',

@@ -31,7 +31,8 @@ export async function compileSketch(code, fqbn) {
         exe,
         // tinkerfox.zig.path: the WebAssembly toolchain for Tinker Fox's API-level boards (ESP32…).
         ['--config-file', join(toolsDir, 'arduino-cli.yaml'), 'compile', '--no-color', '-b', fqbn, '--jobs', process.env.TF_JOBS ?? '2', '--build-property', `tinkerfox.zig.path=${join(toolsDir, 'zig')}/`, '--output-dir', outDir, sketchDir],
-        { windowsHide: true, maxBuffer: 16 << 20 },
+        // cwd: on Windows arduino-cli preprocesses to `-o nul`, which zig writes as a real file named nul in the cwd.
+        { cwd: dir, windowsHide: true, maxBuffer: 16 << 20 },
         (err, stdout, stderr) => res({ ok: !err, text: (stdout + stderr).replaceAll(sketchDir, 'sketch') }),
       );
     });

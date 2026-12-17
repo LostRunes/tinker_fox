@@ -274,6 +274,11 @@ export class CircuitSolver {
         if (!this.nonlinear || (!s.limited && maxDelta < 1e-7)) break;
         if (iter === maxIter - 1) CircuitSolver.failures++;
       }
+      // A diverged solve must not stick: NaN would carry into every later step. Restart from zero instead.
+      if (!s.x.every(Number.isFinite)) {
+        CircuitSolver.failures++;
+        s.x.fill(0);
+      }
       this.x = s.x;
     }
     for (const el of elements) el.accept?.(this.x, info);

@@ -7,8 +7,7 @@ import { type I2CTarget, PinDevice } from '../../sim/device';
 import { OpAmp, Ratiometric, Regulator } from '../../sim/devices';
 import { type Element, Resistor, type Stamper, at } from '../../sim/solver';
 import { Dip, To92, dipPins, dipSize, to92Pins } from '../packages';
-import { LEG } from '../common';
-import { Board, FONT, headerPins, nodesOf } from './sensors';
+import { Board, FONT, fitText, headerPins, nodesOf } from './sensors';
 import { dht22 } from './sensors';
 import { waveModule } from './sensors4';
 import { clamp, range } from './sensors-i2c';
@@ -41,10 +40,7 @@ export function simpleDef(o: { type: string; name: string; description: string; 
     Render: ({ part }) => (
       <g>
         <Board w={width} h={40} color={o.color} label={o.name.split(' (')[0]} pins={o.pins} y={50} />
-        {o.pins.map((p, i) => (
-          <path key={p} d={`M${10 + i * 10} 40 V50`} stroke={LEG} strokeWidth={1.4} />
-        ))}
-        <text x={width / 2} y={26} fontSize={5} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
+        <text x={width / 2} y={24} {...fitText(o.summary(part.props), width - 8, 5)} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
           {o.summary(part.props)}
         </text>
       </g>

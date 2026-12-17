@@ -178,10 +178,18 @@ function RfidRender({ part, running, setProp }: PartRenderProps) {
           setProp('present', !present);
         }}
       >
-        <rect x={present ? 20 : 66} y={present ? 22 : -24} width={50} height={32} rx={4} fill="#f5f5f5" stroke="#bbb" opacity={present ? 0.95 : 0.85} />
-        <text x={present ? 45 : 91} y={present ? 41 : -5} fontSize={5} textAnchor="middle" fill="#455a64" fontFamily={FONT} fontWeight={800}>
-          {present ? 'CARD' : 'tap card'}
-        </text>
+        {present ? (
+          <>
+            <rect x={20} y={22} width={50} height={32} rx={4} fill="#f5f5f5" stroke="#bbb" opacity={0.95} />
+            <text x={45} y={41} fontSize={5} textAnchor="middle" fill="#455a64" fontFamily={FONT} fontWeight={800}>CARD</text>
+          </>
+        ) : (
+          // Idle card waits in the top-right corner, inside the board outline.
+          <>
+            <rect x={50} y={3} width={36} height={23} rx={3} fill="#f5f5f5" stroke="#bbb" opacity={0.9} transform="rotate(8 68 14.5)" />
+            <text x={68} y={16} fontSize={4.5} textAnchor="middle" fill="#455a64" fontFamily={FONT} fontWeight={800} transform="rotate(8 68 14.5)">tap card</text>
+          </>
+        )}
       </g>
       {RC_PINS.map((p, i) => (
         <g key={p}>

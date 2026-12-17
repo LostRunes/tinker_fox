@@ -36,9 +36,16 @@ export interface FrameMessage {
 }
 
 const pendingSerial = new Map<string, string>();
+/** Serial text kept per board between frames (frames pause while the window is hidden). */
+const SERIAL_BACKLOG = 256 * 1024;
 const sim = new Simulator({
   serial(boardId, byte) {
-    pendingSerial.set(boardId, (pendingSerial.get(boardId) ?? '') + String.fromCharCode(byte));
+    let text = (pendingSerial.get(boardId) ?? '') + String.fromCharCode(byte);
+    if (text.length > SERIAL_BACKLOG * 2) text = text.slice(-SERIAL_BACKLOG);
+    pendingSerial.set(boardId, text);
+  },
+  error(message) {
+    reply({ type: 'error', message });
   },
 });
 

@@ -18,9 +18,16 @@ export function formatSI(value: number, unit = '') {
   return `${parseFloat(n.toPrecision(3))}${prefix}${unit}`;
 }
 
-/** "4.7k", "4k7", "1M", "220" → number; NaN if invalid. */
+/** "4.7k", "4k7", "1M", "220", "1 MΩ", "100uF", "10mH" → number; NaN if invalid. */
 export function parseSI(text: string): number {
-  const t = text.trim().replace(/[Ωohms]+$/i, '').replace('u', 'µ');
+  // Strip a unit only as a whole, case-sensitive suffix: a case-insensitive strip would also eat the M (mega)
+  // and m (milli) prefixes, turning "1M" (how 1 MΩ is shown) into 1 Ω.
+  const t = text
+    .trim()
+    .replace(/\s*(Ω|[oO]hms?|Hz|F|H|V|A|W|s)$/, '')
+    .replace(/u$|u(?=\d)/, 'µ')
+    .replace(/μ/, 'µ')
+    .replace(/K$|K(?=\d)/, 'k');
   const m = t.match(/^(-?\d*\.?\d+)\s*([GMkmµnp]?)(\d*)$/);
   if (!m) return NaN;
   const scale = PREFIXES.find(([, p]) => p === m[2])![0];

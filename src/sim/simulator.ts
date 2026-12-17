@@ -114,6 +114,8 @@ const emptyCircuit = (): Circuit => ({
 
 export interface SimCallbacks {
   serial(boardId: string, byte: number): void;
+  /** The run loop hit an exception (a board's emulator faulted…); the simulation has stopped. */
+  error?(message: string): void;
 }
 
 export interface Frame {
@@ -426,7 +428,8 @@ export class Simulator {
     dt = Math.max(dt, MIN_DT);
 
     const solver = new CircuitSolver(n, elements);
-    if (this.circuit.solver.n === n) solver.x.set(this.circuit.solver.x);
+    // Start from the previous solution, unless it went non-finite (it would poison every nonlinear part).
+    if (this.circuit.solver.n === n && this.circuit.solver.x.every(Number.isFinite)) solver.x.set(this.circuit.solver.x);
     this.circuit = { solver, dynamic, dt, mcuPins, adcPins, probes, recorders, logic: elements.filter(isLogic), views };
     this.cache.clear();
     this.lastKey = '\0';
@@ -584,7 +587,15 @@ export class Simulator {
     const realDt = Math.min((now - this.lastReal) / 1000, 0.05);
     this.lastReal = now;
     const start = this.time;
-    this.advance(start + realDt, now + WORK_BUDGET_MS);
+    try {
+      this.advance(start + realDt, now + WORK_BUDGET_MS);
+    } catch (err) {
+      // Runs from a MessagePort handler, outside the worker's own error handling: without this the loop
+      // would just stop while the app still shows "running".
+      this.running = false;
+      this.cb.error?.(err instanceof Error ? `${err.message}\n${err.stack ?? ''}` : String(err));
+      return;
+    }
     if (realDt > 0) this.speed = this.speed * 0.9 + ((this.time - start) / realDt) * 0.1;
     this.channel.port2.postMessage(0);
   }

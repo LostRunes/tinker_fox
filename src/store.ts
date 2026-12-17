@@ -36,15 +36,44 @@ function starterProject(): Project {
   };
 }
 
+/**
+ * Makes a loaded project (file, autosave or example) safe to render: missing lists are filled in, parts get
+ * the default of any property added since the file was saved, and parts of unknown type (and their wires) are
+ * dropped. Throws if it isn't a Tinker Fox project at all.
+ */
+export function normalizeProject(raw: unknown): Project {
+  const p = raw as Partial<Project> | null;
+  if (!p || typeof p !== 'object' || p.version !== 1 || !Array.isArray(p.parts)) throw new Error('Not a Tinker Fox project file.');
+  const parts: PartInstance[] = [];
+  for (const x of p.parts) {
+    const def = x && typeof x.type === 'string' ? getDef(x.type) : undefined;
+    if (!def || typeof x.id !== 'string') continue;
+    const rot = [0, 90, 180, 270].includes(x.rot) ? x.rot : 0;
+    parts.push({ ...x, x: Number(x.x) || 0, y: Number(x.y) || 0, rot, props: { ...defaultProps(def), ...(x.props ?? {}) } });
+  }
+  const ids = new Set(parts.map((x) => x.id));
+  const wires = (Array.isArray(p.wires) ? p.wires : []).filter(
+    (w) => w && w.from && w.to && ids.has(w.from.part) && ids.has(w.to.part),
+  ).map((w) => ({ ...w, points: Array.isArray(w.points) ? w.points : [] }));
+  const code = p.code && typeof p.code === 'object' ? p.code : {};
+  return { ...p, version: 1, parts, wires, code } as Project;
+}
+
 function loadSaved(): Project | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    const p = raw ? (JSON.parse(raw) as Project) : null;
-    return p?.version === 1 ? p : null;
+    return raw ? normalizeProject(JSON.parse(raw)) : null;
   } catch {
     return null;
   }
 }
+
+/** Undo/redo restores the circuit but keeps the sketches as they are now (code edits have no undo steps). */
+const withCurrentCode = (target: Project, current: Project): Project => {
+  const code = { ...target.code };
+  for (const x of target.parts) if (x.id in current.code) code[x.id] = current.code[x.id];
+  return { ...target, code };
+};
 
 export interface View {
   x: number;
@@ -111,14 +140,15 @@ export const useStore = create<State>((set, get) => {
     undo() {
       const { past, project, future } = get();
       if (!past.length) return;
-      set({ project: past[past.length - 1], past: past.slice(0, -1), future: [project, ...future], selection: null });
+      set({ project: withCurrentCode(past[past.length - 1], project), past: past.slice(0, -1), future: [project, ...future], selection: null });
     },
     redo() {
       const { past, project, future } = get();
       if (!future.length) return;
-      set({ project: future[0], past: [...past, project], future: future.slice(1), selection: null });
+      set({ project: withCurrentCode(future[0], project), past: [...past, project], future: future.slice(1), selection: null });
     },
-    setProject(project, fileName = null) {
+    setProject(raw, fileName = null) {
+      const project = normalizeProject(raw);
       set({ project, past: [], future: [], selection: null, activeBoard: firstBoard(project), fileName });
     },
     newProject() {
@@ -210,16 +240,34 @@ export const useStore = create<State>((set, get) => {
   };
 });
 
-// Autosave (debounced).
+// Autosave (debounced, and flushed when the window closes so the last edit isn't lost).
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
+const writeAutosave = () => {
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(useStore.getState().project));
+  } catch {
+    /* storage unavailable */
+  }
+};
 useStore.subscribe((s, prev) => {
   if (s.project === prev.project) return;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(s.project));
-    } catch {
-      /* storage unavailable */
-    }
-  }, 500);
+  saveTimer = setTimeout(writeAutosave, 500);
 });
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => saveTimer !== undefined && writeAutosave());
+  window.addEventListener('beforeunload', () => saveTimer !== undefined && writeAutosave());
+}
+
+/** Forgets the autosaved circuit (used to recover from a project that can't be displayed). */
+export function clearAutosave() {
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}

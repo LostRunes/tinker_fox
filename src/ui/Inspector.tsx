@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getDef } from '../parts';
 import type { PropSpec } from '../parts/types';
 import { formatSI, parseSI } from '../lib/units';
@@ -10,11 +10,25 @@ import { WIRE_COLORS } from './wireColors';
 function NumberField({ spec, value, onChange }: { spec: Extract<PropSpec, { type: 'number' }>; value: number; onChange(v: number): void }) {
   const [text, setText] = useState(formatSI(value));
   useEffect(() => setText(formatSI(value)), [value]);
+  const valid = (v: number) => isFinite(v) && (spec.min === undefined || v >= spec.min) && (spec.max === undefined || v <= spec.max);
   const commit = () => {
+    if (text === formatSI(value)) return;
     const v = parseSI(text);
-    if (isFinite(v) && (spec.min === undefined || v >= spec.min) && (spec.max === undefined || v <= spec.max)) onChange(v);
+    if (valid(v)) onChange(v);
     else setText(formatSI(value));
   };
+  // A value typed but not yet committed (no Enter/blur) is applied when the field goes away, e.g. when the
+  // user clicks another part or the canvas; the field is keyed by part, so it always lands on this part.
+  const pending = useRef({ text, value, onChange, valid });
+  pending.current = { text, value, onChange, valid };
+  useEffect(
+    () => () => {
+      const p = pending.current;
+      const v = parseSI(p.text);
+      if (p.text !== formatSI(p.value) && p.valid(v) && v !== p.value) p.onChange(v);
+    },
+    [],
+  );
   return (
     <div className="with-unit">
       <input value={text} onChange={(e) => setText(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === 'Enter' && commit()} />
@@ -79,9 +93,9 @@ export function Inspector() {
       </header>
       {def.description && <p className="muted small">{def.description}</p>}
       {Object.entries(def.props ?? {}).map(([key, spec]) => (
-        <div key={key} className="field">
+        <div key={`${part.id}:${key}`} className="field">
           <label>{spec.label}</label>
-          {spec.type === 'number' && <NumberField spec={spec} value={part.props[key]} onChange={(v) => store.setProp(part.id, key, v)} />}
+          {spec.type === 'number' && <NumberField spec={spec} value={part.props[key]} onChange={(v) => useStore.getState().project.parts.some((p) => p.id === part.id) && store.setProp(part.id, key, v)} />}
           {spec.type === 'range' && (
             <div className="with-unit">
               <input

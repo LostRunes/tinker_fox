@@ -7,7 +7,7 @@ import { PinDevice, type SPITarget } from '../../sim/device';
 import { Regulator } from '../../sim/devices';
 import { Capacitor, Diode, type Element, Resistor, type StepInfo, type Stamper, at } from '../../sim/solver';
 import { useReadings } from '../../sim/traces';
-import { Glow } from '../common';
+import { Glow, LEG } from '../common';
 import { FONT, nodesOf } from './sensors';
 import { dipPart, simpleDef } from './batch9';
 import { Charger } from './modules4';
@@ -522,10 +522,17 @@ const solarController: ComponentDef = {
           {icon as string}
         </text>
       ))}
+      {/* Screw-terminal block along the bottom edge. */}
+      <rect x={3} y={58} width={104} height={9} rx={1} fill="#2e7d32" stroke="#1b5e20" strokeWidth={0.6} />
       {SOLAR_PINS.map((p, i) => (
-        <text key={p} x={10 + i * 12.5} y={56} fontSize={3.4} fill="#fff" textAnchor="middle" fontFamily={FONT}>
-          {p}
-        </text>
+        <g key={p}>
+          <text x={10 + i * 12.5} y={54} fontSize={3.4} fill="#fff" textAnchor="middle" fontFamily={FONT}>
+            {p}
+          </text>
+          <circle cx={10 + i * 12.5} cy={62.5} r={2.8} fill="#bdbdbd" stroke="#757575" strokeWidth={0.5} />
+          <path d={`M${8.2 + i * 12.5} 62.5 H${11.8 + i * 12.5}`} stroke="#616161" strokeWidth={0.7} />
+          <path d={`M${10 + i * 12.5} 67 V70`} stroke={LEG} strokeWidth={1.4} />
+        </g>
       ))}
     </g>
   ),
@@ -897,7 +904,16 @@ const teslaKit: ComponentDef = {
   },
   Render: ({ state }) => (
     <g>
+      <path d="M0 70 H10" stroke="#d32f2f" strokeWidth={1.6} />
+      <path d="M0 80 H10" stroke="#212121" strokeWidth={1.6} />
       <rect x={6} y={60} width={58} height={28} rx={3} fill="#1b5e20" />
+      <rect x={7} y={67} width={6} height={16} rx={1} fill="#2e7d32" stroke="#0d3b12" strokeWidth={0.5} />
+      <text x={15} y={71.3} fontSize={3.8} fill="#fff" fontFamily={FONT} fontWeight={800}>
+        +
+      </text>
+      <text x={15} y={81.3} fontSize={3.8} fill="#fff" fontFamily={FONT} fontWeight={800}>
+        −
+      </text>
       <rect x={24} y={14} width={22} height={46} rx={3} fill="#c58b3e" stroke="#7b5320" />
       {Array.from({ length: 12 }, (_, i) => (
         <line key={i} x1={24} x2={46} y1={18 + i * 3.4} y2={18 + i * 3.4} stroke="#8d5a24" strokeWidth={0.8} />

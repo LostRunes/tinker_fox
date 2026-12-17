@@ -387,7 +387,7 @@ export const esp8266WeatherStation = espBoard({
   leds: [{ gpio: 2, color: '#4aa3ff', label: 'IO2', x: 26, y: 30, activeLow: true }],
   hiddenPins: { ...esp8266.hiddenPins, ...hidden(4, 5, 14) },
   height: 116,
-  screen: { kind: 'oled', x: 100, y: 28, w: 64, h: 32, pw: 128, ph: 64 },
+  screen: { kind: 'oled', x: 78, y: 28, w: 64, h: 32, pw: 128, ph: 64 },
   props: {
     temperature: { type: 'range', label: 'Temperature', default: 24, min: -10, max: 50, step: 0.5, unit: '°C' },
     humidity: { type: 'range', label: 'Humidity', default: 60, min: 5, max: 95, step: 1, unit: '%' },

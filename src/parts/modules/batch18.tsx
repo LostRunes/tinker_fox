@@ -162,6 +162,41 @@ const rampsPins: PinDef[] = [
   ...SERVOS.map(([name, pin], i) => ({ id: name, label: `${name} (D${pin})`, x: 230 + i * 10, y: 110 })),
 ];
 const rampsWidth = Math.max(280, 40 + megaPins.length * 10);
+const rampsAt = (id: string) => rampsPins.find((p) => p.id === id)!;
+/** Header blocks drawn under the pins: a caption over each block and a short label per pin. */
+const RAMPS_HEADERS: { caption: string; ids: string[]; short: string[] }[] = [
+  { caption: 'MEGA', ids: [...megaPins, '5V', 'GND'], short: [...megaPins, '5V', 'GND'] },
+  { caption: '12V IN', ids: ['12V+', '12V-'], short: ['+', '−'] },
+  ...OUTPUTS.map((o) => ({ caption: o.name, ids: [`${o.name}+`, `${o.name}-`], short: ['+', '−'] })),
+  { caption: 'THERM', ids: THERMS.map((t) => t.name), short: THERMS.map((t) => t.name) },
+  { caption: 'ENDSTOPS', ids: ENDSTOPS.map(([n]) => n), short: ['X−', 'X+', 'Y−', 'Y+', 'Z−', 'Z+'] },
+  { caption: 'SERVOS', ids: SERVOS.map(([n]) => n), short: ['1', '2', '3', '4'] },
+];
+function RampsHeader({ caption, ids, short }: (typeof RAMPS_HEADERS)[number]) {
+  const pts = ids.map(rampsAt);
+  const x0 = pts[0].x - 4.5;
+  const x1 = pts[pts.length - 1].x + 4.5;
+  const y = pts[0].y;
+  const top = y < 60;
+  return (
+    <g>
+      <rect x={x0} y={y - 4.5} width={x1 - x0} height={9} rx={1} fill="#212121" />
+      {pts.map((p, i) => (
+        <g key={p.id}>
+          <rect x={p.x - 1.5} y={p.y - 1.5} width={3} height={3} fill="#d4af37" />
+          <text x={p.x} y={top ? y + 9 : y - 6} fontSize={2.8} fill="#fff" textAnchor="middle" fontFamily={FONT}>
+            {short[i]}
+          </text>
+        </g>
+      ))}
+      {!top && (
+        <text x={(x0 + x1) / 2} y={y - 11} fontSize={3.6} fill="#ffecb3" textAnchor="middle" fontFamily={FONT} fontWeight={700}>
+          {caption}
+        </text>
+      )}
+    </g>
+  );
+}
 const ramps: ComponentDef = {
   type: 'ramps-14',
   name: 'RAMPS 1.4 3D-printer shield (Mega)',
@@ -190,6 +225,9 @@ const ramps: ComponentDef = {
   Render: ({ state }) => (
     <g>
       <rect x={0} y={0} width={rampsWidth} height={120} rx={4} fill="#c62828" stroke="#7f0000" />
+      {RAMPS_HEADERS.map((hd) => (
+        <RampsHeader key={hd.caption} {...hd} />
+      ))}
       {AXES.map((a, i) => (
         <g key={a.axis}>
           <rect x={20 + i * 46} y={30} width={38} height={44} rx={2} fill="#1b5e20" />

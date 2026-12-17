@@ -7,6 +7,7 @@ import { PinDevice } from '../../sim/device';
 import { Capacitor, type Element, Resistor, type StepInfo, type Stamper, at } from '../../sim/solver';
 import { useViews } from '../../sim/traces';
 import { Glow, LEG } from '../common';
+import { fitText } from './sensors';
 
 const FONT = "'Nunito', sans-serif";
 const option = (value: string, label = value) => ({ value, label });
@@ -16,6 +17,13 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 const useView = (id: string) => useViews((s) => s.views.get(id)) as Record<string, any> | undefined;
 
 export function Panel({ w, h, color, title, left = [], right = [] }: { w: number; h: number; color: string; title: string; left?: string[]; right?: string[] }) {
+  // The title sits on the bottom line; when the lowest pin label shares that line it fits between the label columns.
+  const titleY = h - 5;
+  const rows = Math.max(left.length, right.length);
+  const shared = rows > 0 && 11.5 + (rows - 1) * 10 > titleY - 6;
+  const labelW = (ps: string[]) => Math.max(0, ...ps.map((p) => p.length * 3.8 * 0.6)) + 6;
+  const room = shared ? w - 2 * Math.max(labelW(left), labelW(right)) : w - 6;
+  const titleFit = fitText(title, room, 4.8, 2.8);
   return (
     <g>
       <rect x={0} y={0} width={w} height={h} rx={3} fill={color} />
@@ -29,7 +37,7 @@ export function Panel({ w, h, color, title, left = [], right = [] }: { w: number
           {p}
         </text>
       ))}
-      <text x={w / 2} y={h - 5} fontSize={4.8} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
+      <text x={w / 2} y={titleY} {...titleFit} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
         {title}
       </text>
     </g>
@@ -331,7 +339,7 @@ function controller(o: { type: string; name: string; description: string; quanti
           {Number(part.props.value).toFixed(1)}
         </text>
         {o.relays.map((_, i) => (
-          <circle key={i} cx={28 + i * 10} cy={44} r={2.2} fill={running && state[`k${i}`] ? '#ff3b2f' : '#5a1a1a'} />
+          <circle key={i} cx={67} cy={25 + i * 8} r={2.2} fill={running && state[`k${i}`] ? '#ff3b2f' : '#5a1a1a'} />
         ))}
       </g>
     ),
@@ -974,8 +982,28 @@ function bldc(type: string, name: string, description: string, kv: number, watts
       const spin = running && (view?.throttle ?? 0) > 0.02;
       return (
         <g>
+          {[
+            ['S', 10, '#ffeb3b'],
+            ['BEC+', 20, '#e53935'],
+            ['BEC−', 30, '#212121'],
+            ['B+', 50, '#e53935'],
+            ['B−', 60, '#212121'],
+          ].map(([l, y, c]) => (
+            <path key={l as string} d={`M0 ${y} H8`} stroke={c as string} strokeWidth={1.6} />
+          ))}
           <rect x={4} y={4} width={40} height={60} rx={3} fill="#263238" />
-          <text x={24} y={36} fontSize={5} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
+          {[
+            ['S', 10],
+            ['BEC+', 20],
+            ['BEC−', 30],
+            ['B+', 50],
+            ['B−', 60],
+          ].map(([l, y]) => (
+            <text key={l as string} x={7} y={(y as number) + 1.3} fontSize={3.6} fill="#fff" fontFamily={FONT} fontWeight={700}>
+              {l}
+            </text>
+          ))}
+          <text x={28} y={42} fontSize={5} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
             ESC
           </text>
           <path d="M44 34 H62" stroke="#c62828" strokeWidth={3} />
@@ -1071,8 +1099,33 @@ export const pdb: ComponentDef = {
   ],
   Render: () => (
     <g>
-      <rect x={4} y={4} width={72} height={72} rx={6} fill="#212121" />
+      <path d="M0 30 H8" stroke="#e53935" strokeWidth={2} />
+      <path d="M0 50 H8" stroke="#212121" strokeWidth={2} />
+      <rect x={4} y={2} width={72} height={82} rx={6} fill="#212121" />
       <circle cx={40} cy={40} r={18} fill="#c62828" />
+      {[
+        ['BAT+', 30],
+        ['BAT−', 50],
+      ].map(([l, y]) => (
+        <g key={l as string}>
+          <rect x={5} y={(y as number) - 3} width={6} height={6} rx={1} fill="#d4af37" />
+          <text x={12.5} y={(y as number) + 1.4} fontSize={3.6} fill="#fff" fontFamily={FONT} fontWeight={700}>
+            {l}
+          </text>
+        </g>
+      ))}
+      {[1, 2, 3, 4].flatMap((i) => [
+        [`${i}+`, i * 20 - 10],
+        [`${i}−`, i * 20],
+      ]).map(([l, y]) => (
+        <g key={l as string}>
+          <path d={`M72 ${y} H80`} stroke={LEG} strokeWidth={1.6} />
+          <rect x={69} y={(y as number) - 3} width={6} height={6} rx={1} fill="#d4af37" />
+          <text x={67.5} y={(y as number) + 1.2} fontSize={3.2} fill="#fff" textAnchor="end" fontFamily={FONT} fontWeight={700}>
+            {`ESC${l}`}
+          </text>
+        </g>
+      ))}
       <text x={40} y={42} fontSize={5} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
         PDB
       </text>

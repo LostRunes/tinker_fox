@@ -217,6 +217,8 @@ interface TftSpec {
   map: { cs: string; dc: string; rst: string; sck: string; mosi: string; vcc: string; gnd: string; led: string };
   scale: number;
   color: string;
+  /** Round panel (GC9A01): circular screen on a round PCB with a header tab. */
+  round?: boolean;
 }
 
 function tft(spec: TftSpec): ComponentDef {
@@ -243,19 +245,40 @@ function tft(spec: TftSpec): ComponentDef {
       ctx.add(dev);
       ctx.view(() => dev.snapshot());
     },
-    Render: ({ part }) => (
-      <g>
-        <rect x={0} y={0} width={width} height={height - 4} rx={3} fill={spec.color} />
-        <rect x={6} y={8} width={screenW + 8} height={screenH + 8} fill="#111" />
-        <TftScreen id={part.id} x={10} y={12} w={screenW} h={screenH} pw={spec.w} ph={spec.h} />
-        {spec.pins.map((p, i) => (
-          <g key={p}>
-            <circle cx={10 + i * 10} cy={height - 8} r={2.4} fill="#d4af37" />
-            <text x={10 + i * 10} y={height - 13} fontSize={3.2} fill="#fff" textAnchor="middle">{p}</text>
-          </g>
-        ))}
-      </g>
-    ),
+    Render: ({ part }) => {
+      const cx = 10 + screenW / 2;
+      const cy = 12 + screenH / 2;
+      const clip = `tft-round-${part.id.replace(/[^\w-]/g, '_')}`;
+      return (
+        <g>
+          {spec.round ? (
+            <>
+              <path d={`M${cx - 40} ${cy + 64} L4 ${height - 20} V${height - 6} Q4 ${height - 4} 6 ${height - 4} H${width - 6} Q${width - 4} ${height - 4} ${width - 4} ${height - 6} V${height - 20} L${cx + 40} ${cy + 64} Z`} fill={spec.color} stroke="#000" />
+              <circle cx={cx} cy={cy} r={screenW / 2 + 9} fill={spec.color} stroke="#000" />
+              <circle cx={cx} cy={cy} r={screenW / 2 + 4} fill="#111" stroke="#8a8f96" strokeWidth={1.2} />
+              <clipPath id={clip}>
+                <circle cx={cx} cy={cy} r={screenW / 2} />
+              </clipPath>
+              <g clipPath={`url(#${clip})`}>
+                <TftScreen id={part.id} x={10} y={12} w={screenW} h={screenH} pw={spec.w} ph={spec.h} />
+              </g>
+            </>
+          ) : (
+            <>
+              <rect x={0} y={0} width={width} height={height - 4} rx={3} fill={spec.color} />
+              <rect x={6} y={8} width={screenW + 8} height={screenH + 8} fill="#111" />
+              <TftScreen id={part.id} x={10} y={12} w={screenW} h={screenH} pw={spec.w} ph={spec.h} />
+            </>
+          )}
+          {spec.pins.map((p, i) => (
+            <g key={p}>
+              <circle cx={10 + i * 10} cy={height - 8} r={2.4} fill="#d4af37" />
+              <text x={10 + i * 10} y={height - 13} fontSize={3.2} fill="#fff" textAnchor="middle">{p}</text>
+            </g>
+          ))}
+        </g>
+      );
+    },
   };
 }
 
@@ -309,6 +332,7 @@ export const gc9a01 = tft({
   map: { cs: 'CS', dc: 'DC', rst: 'RST', sck: 'SCL', mosi: 'SDA', vcc: 'VCC', gnd: 'GND', led: 'BLK' },
   scale: 0.75,
   color: '#212121',
+  round: true,
 });
 
 export const TFTS: ComponentDef[] = [st7735, ili9341, st7789, gc9a01];

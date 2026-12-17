@@ -36,14 +36,25 @@ fn net_bridge_url(bridge: State<NetBridge>) -> Result<String, String> {
 #[derive(Default)]
 struct NetBridge(std::sync::Mutex<Option<String>>);
 
+/// The page only ever reads and writes project files; refusing other paths keeps these commands from being
+/// a way to read or overwrite arbitrary files.
+fn project_path(path: &str) -> Result<&str, String> {
+    let ext = std::path::Path::new(path).extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
+    if ext == "tfox" || ext == "json" {
+        Ok(path)
+    } else {
+        Err("Tinker Fox projects are .tfox files.".into())
+    }
+}
+
 #[tauri::command]
 fn read_text_file(path: String) -> Result<String, String> {
-    std::fs::read_to_string(path).map_err(|e| e.to_string())
+    std::fs::read_to_string(project_path(&path)?).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 fn write_text_file(path: String, contents: String) -> Result<(), String> {
-    std::fs::write(path, contents).map_err(|e| e.to_string())
+    std::fs::write(project_path(&path)?, contents).map_err(|e| e.to_string())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

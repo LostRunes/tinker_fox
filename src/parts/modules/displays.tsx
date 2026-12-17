@@ -259,7 +259,7 @@ function oled(height: 64 | 32, sh1106 = false): ComponentDef {
           {pins.map((p, i) => (
             <g key={p}>
               <circle cx={40 + i * 10} cy={10} r={2.6} fill="#d4af37" />
-              <text x={40 + i * 10} y={20} fontSize={4.5} fill="#fff" textAnchor="middle">{p}</text>
+              <text x={40 + i * 10} y={20} fontSize={3.6} fill="#fff" textAnchor="middle">{p}</text>
             </g>
           ))}
           <rect x={5} y={24} width={100} height={sh + 8} rx={2} fill="#000" />
@@ -699,12 +699,31 @@ function neopixel(type: string, name: string, count: number, shape: 'ring' | 'st
   const w = ring ? Math.ceil((radius * 2 + 24) / 10) * 10 : count * 20 + 20;
   const h = ring ? w + 20 : 40;
   const pos = (i: number): [number, number] =>
-    ring ? [w / 2 + radius * Math.sin((i / count) * Math.PI * 2), w / 2 - radius * Math.cos((i / count) * Math.PI * 2)] : [20 + i * 20, 16];
-  const pins = ring ? row(['GND', 'VCC', 'DIN'], w / 2 - 10, h - 10) : [
+    ring ? [w / 2 + radius * Math.sin((i / count) * Math.PI * 2), w / 2 - radius * Math.cos((i / count) * Math.PI * 2)] : [20 + i * 20, 20];
+  const pins = (ring ? row(['GND', 'VCC', 'DIN'], w / 2 - 10, h - 10) : [
     { id: 'GND', x: 0, y: 10, label: 'GND' },
     { id: 'VCC', x: 0, y: 20, label: '5V' },
     { id: 'DIN', x: 0, y: 30, label: 'DIN' },
-  ];
+  ]).map((p) => ({ ...p, x: Math.round(p.x / 10) * 10 }));
+  // The wires' solder tab: a strip's left end, or a small board hanging below a ring.
+  const Tab = () =>
+    ring ? (
+      <g>
+        <rect x={pins[0].x - 6} y={w - 4} width={pins[2].x - pins[0].x + 12} height={h - w - 4} rx={2} fill="#151515" />
+        {pins.map((p) => (
+          <path key={p.id} d={`M${p.x} ${h - 14} V${p.y}`} stroke={LEG} strokeWidth={1.4} />
+        ))}
+      </g>
+    ) : (
+      <g>
+        {pins.map((p) => (
+          <g key={p.id}>
+            <path d={`M${p.x} ${p.y} H8`} stroke={LEG} strokeWidth={1.4} />
+            <circle cx={8} cy={p.y} r={1.8} fill="#c9a227" />
+          </g>
+        ))}
+      </g>
+    );
   return {
     type,
     name,
@@ -712,7 +731,7 @@ function neopixel(type: string, name: string, count: number, shape: 'ring' | 'st
     description: `${count} WS2812B addressable RGB LEDs. Works with Adafruit_NeoPixel and FastLED.`,
     width: w,
     height: h,
-    pins: pins.map((p) => ({ ...p, x: Math.round(p.x / 10) * 10 })),
+    pins,
     electrical(ctx) {
       const n = nodesOf(ctx, ['GND', 'VCC', 'DIN']);
       ctx.add(new Resistor(n.VCC, n.GND, 5000 / count));
@@ -728,11 +747,13 @@ function neopixel(type: string, name: string, count: number, shape: 'ring' | 'st
       const colors = (view?.colors as number[]) ?? [];
       return (
         <g>
+          {ring && <Tab />}
           {ring ? (
             <circle cx={w / 2} cy={w / 2} r={radius + 9} fill="none" stroke="#151515" strokeWidth={16} />
           ) : (
-            <rect x={6} y={4} width={w - 8} height={24} rx={3} fill="#151515" />
+            <rect x={6} y={4} width={w - 8} height={32} rx={3} fill="#151515" />
           )}
+          {!ring && <Tab />}
           {Array.from({ length: count }, (_, i) => {
             const grb = view?.on ? colors[i] ?? 0 : 0;
             const r = (grb >> 8) & 0xff;

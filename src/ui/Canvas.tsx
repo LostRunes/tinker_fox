@@ -253,7 +253,11 @@ export function Canvas() {
     const down = (e: KeyboardEvent) => {
       if (typing(e)) return;
       if (e.key === 'Escape') setDraft(null);
-      if (e.code === 'Space') space.current = true;
+      if (e.code === 'Space') {
+        // Space is the pan key: don't let it also press the focused button (Start, a Library card…).
+        e.preventDefault();
+        space.current = true;
+      }
       if (e.key === 'Backspace') setDraft((d) => (d && d.points.length ? { ...d, points: d.points.slice(0, -1) } : d));
       if (!e.ctrlKey && !e.metaKey && /^[0-9]$/.test(e.key)) {
         const sel = useStore.getState().selection;
@@ -264,13 +268,19 @@ export function Canvas() {
       if (e.key === '-' || e.key === '_') zoomAt(0.8);
     };
     const up = (e: KeyboardEvent) => {
-      if (e.code === 'Space') space.current = false;
+      if (e.code !== 'Space') return;
+      space.current = false;
+      if (!typing(e)) e.preventDefault();
     };
+    // Space released while another window had focus never sends keyup here.
+    const blur = () => (space.current = false);
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
+    window.addEventListener('blur', blur);
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', blur);
     };
   }, [applyColor, zoomAt]);
 

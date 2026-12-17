@@ -21,7 +21,7 @@ const useView = (id: string) => useViews((s) => s.views.get(id)) as Record<strin
 const headerRow = (ids: string[], y: number, x0 = 10) => ids.map((id, i) => ({ id, x: x0 + i * 10, y, label: id }));
 
 /** A row of push buttons whose pressed one is held in the `button` prop. */
-function Buttons({ part, running, setProp, names, x, y }: PartRenderProps & { names: string[]; x: number; y: number }) {
+function Buttons({ part, running, setProp, names, x, y, gap = 22 }: PartRenderProps & { names: string[]; x: number; y: number; gap?: number }) {
   const held = part.props.button;
   return (
     <g>
@@ -38,9 +38,9 @@ function Buttons({ part, running, setProp, names, x, y }: PartRenderProps & { na
           onPointerUp={() => setProp('button', 'none')}
           onPointerCancel={() => setProp('button', 'none')}
         >
-          <rect x={x + i * 22} y={y} width={16} height={12} rx={2} fill="#424242" />
-          <circle cx={x + 8 + i * 22} cy={y + 6} r={4} fill={held === b ? '#9e9e9e' : '#212121'} />
-          <text x={x + 8 + i * 22} y={y + 19} fontSize={3.8} fill="#fff" textAnchor="middle" fontFamily={FONT}>
+          <rect x={x + i * gap} y={y} width={16} height={12} rx={2} fill="#424242" />
+          <circle cx={x + 8 + i * gap} cy={y + 6} r={4} fill={held === b ? '#9e9e9e' : '#212121'} />
+          <text x={x + 8 + i * gap} y={y + 19} fontSize={3.8} fill="#fff" textAnchor="middle" fontFamily={FONT}>
             {b}
           </text>
         </g>
@@ -122,8 +122,8 @@ export const joystickShield: ComponentDef = {
       <rect x={0} y={0} width={130} height={104} rx={4} fill="#c62828" />
       <circle cx={35} cy={40} r={22} fill="#212121" />
       <circle cx={35 + (props.part.props.x - 0.5) * 20} cy={40 - (props.part.props.y - 0.5) * 20} r={12} fill="#424242" />
-      <Buttons {...props} names={['A', 'B', 'C', 'D']} x={66} y={20} />
-      <Buttons {...props} names={['E', 'F', 'K']} x={66} y={56} />
+      <Buttons {...props} names={['A', 'B', 'C', 'D']} x={60} y={20} gap={17} />
+      <Buttons {...props} names={['E', 'F', 'K']} x={60} y={56} gap={17} />
       {JOY_PINS.map((p, i) => (
         <path key={p} d={`M${10 + i * 10} 104 V110`} stroke={LEG} strokeWidth={1.4} />
       ))}

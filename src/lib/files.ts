@@ -1,5 +1,6 @@
 import type { Project } from '../types';
 import { invoke, isTauri } from './platform';
+import { normalizeProject } from '../store';
 
 const FILTERS = [{ name: 'Tinker Fox project', extensions: ['tfox'] }];
 
@@ -8,8 +9,9 @@ export async function saveProject(project: Project, current: string | null, save
   const json = JSON.stringify(project, null, 2);
   if (isTauri) {
     const { save } = await import('@tauri-apps/plugin-dialog');
-    const path = current && !saveAs ? current : await save({ filters: FILTERS, defaultPath: 'circuit.tfox' });
-    if (!path) return null;
+    const chosen = current && !saveAs ? current : await save({ filters: FILTERS, defaultPath: 'circuit.tfox' });
+    if (!chosen) return null;
+    const path = /\.(tfox|json)$/i.test(chosen) ? chosen : `${chosen}.tfox`;
     await invoke('write_text_file', { path, contents: json });
     return path;
   }
@@ -43,7 +45,11 @@ export async function openProject(): Promise<{ project: Project; name: string } 
     text = await file.text();
     name = file.name;
   }
-  const project = JSON.parse(text) as Project;
-  if (project.version !== 1 || !Array.isArray(project.parts)) throw new Error('Not a Tinker Fox project file.');
-  return { project, name };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error('Not a Tinker Fox project file.');
+  }
+  return { project: normalizeProject(parsed), name };
 }

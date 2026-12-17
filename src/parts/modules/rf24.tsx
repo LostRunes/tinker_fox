@@ -244,7 +244,7 @@ export const nrf24: ComponentDef = {
       <path d="M44 10 h28 v4 h-24 v4 h24 v4 h-24 v4 h24 v4 h-28" stroke="#d4af37" strokeWidth={1.5} fill="none" />
       <text x={52} y={42} fontSize={4.5} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={800}>nRF24L01+</text>
       {NRF_PINS.map((p, i) => (
-        <text key={p} x={(i % 2) * 10 + (i % 2 ? 3 : -3)} y={11.5 + Math.floor(i / 2) * 10} fontSize={2.8} fill="#fff" textAnchor={i % 2 ? 'start' : 'end'}>
+        <text key={p} x={(i % 2) * 10} y={7.3 + Math.floor(i / 2) * 10} fontSize={2.5} fill="#fff" textAnchor="middle">
           {p}
         </text>
       ))}

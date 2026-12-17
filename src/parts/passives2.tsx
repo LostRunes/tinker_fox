@@ -2,13 +2,14 @@
 // NTC, resistor network, film and trimmer capacitors, crystal, mains transformer, fuse, DIAC,
 // SCR/TRIAC/UJT/PUT thyristors, JFET, IGBT, speaker, piezo disc, electret mic, siren, solar panel
 // and AC-DC / wall-adapter supplies.
-import type { ComponentDef, PinDef } from './types';
+import { useRef } from 'react';
+import type { ComponentDef, PartRenderProps, PinDef } from './types';
 import { DCDC, Mosfet } from '../sim/devices';
 import { Capacitor, Diode, type Element, Inductor, Resistor, type StepInfo, type Stamper, VoltageSource, at } from '../sim/solver';
 import { formatSI } from '../lib/units';
 import { LEG, Warning } from './common';
 import { Axial, To220, To92, to220Pins, to92Pins } from './packages';
-import { potentiometer } from './basic';
+import { CoinCell, potentiometer } from './basic';
 import { ceramicCap } from './analog';
 
 const FONT = "'Nunito', sans-serif";
@@ -20,7 +21,7 @@ const twoPin = (a = '+', b = '-', w = 50, y = 0): PinDef[] => [
 ];
 
 // ── Batteries ───────────────────────────────────────────────────────────────
-function cell(type: string, name: string, description: string, v: number, r: number, color: string, label = `${v}V`): ComponentDef {
+function cell(type: string, name: string, description: string, v: number, r: number, color: string, label = `${v}V`, coin = false): ComponentDef {
   return {
     type,
     name,
@@ -32,7 +33,7 @@ function cell(type: string, name: string, description: string, v: number, r: num
     electrical(ctx) {
       ctx.add(new VoltageSource(ctx.node('+'), ctx.node('-'), v, r));
     },
-    Render: () => (
+    Render: () => (coin ? <CoinCell label={name.split(' ')[0]} volts={v} /> : (
       <g>
         <rect x={6} y={0} width={8} height={8} rx={1} fill="#9aa" />
         <rect x={36} y={0} width={8} height={8} rx={1} fill="#9aa" />
@@ -50,7 +51,7 @@ function cell(type: string, name: string, description: string, v: number, r: num
           +
         </text>
       </g>
-    ),
+    )),
   };
 }
 
@@ -62,10 +63,10 @@ const BATTERIES = [
   cell('battery-21700', '21700 Li-ion cell', 'High-capacity Li-ion', 3.7, 0.03, '#00838f'),
   cell('battery-lifepo4', 'LiFePO4 cell (18650 / 26650 / 32700)', 'Lithium iron phosphate', 3.2, 0.03, '#2e7d32'),
   cell('battery-lipo-1s', 'LiPo pouch cell 1S', 'Flat lithium-polymer cell (350–1000 mAh)', 3.7, 0.08, '#c62828'),
-  cell('battery-cr1220', 'CR1220 coin cell', 'Small lithium coin cell (RTC backup)', 3, 40, '#8d969e'),
-  cell('battery-cr2016', 'CR2016 coin cell', 'Thin lithium coin cell', 3, 20, '#8d969e'),
-  cell('battery-cr2025', 'CR2025 coin cell', 'Lithium coin cell', 3, 15, '#8d969e'),
-  cell('battery-lr44', 'LR44 button cell', 'Alkaline button cell (also LR41)', 1.5, 8, '#b0bec5'),
+  cell('battery-cr1220', 'CR1220 coin cell', 'Small lithium coin cell (RTC backup)', 3, 40, '#8d969e', undefined, true),
+  cell('battery-cr2016', 'CR2016 coin cell', 'Thin lithium coin cell', 3, 20, '#8d969e', undefined, true),
+  cell('battery-cr2025', 'CR2025 coin cell', 'Lithium coin cell', 3, 15, '#8d969e', undefined, true),
+  cell('battery-lr44', 'LR44 button cell', 'Alkaline button cell (also LR41)', 1.5, 8, '#b0bec5', undefined, true),
   cell('battery-a23', 'A23 12 V battery', 'Small 12 V alkaline (remote controls)', 12, 30, '#37474f'),
 ];
 
@@ -105,10 +106,54 @@ export const supercap: ComponentDef = {
 };
 
 // ── Potentiometer variants, NTC, resistor network ───────────────────────────
+/** Vertical slide fader in the potentiometer footprint; drag the knob (or scroll) while simulating. */
+function SlidePotRender({ part, running, setProp }: PartRenderProps) {
+  const value: number = part.props.value;
+  const drag = useRef<{ y: number; v: number } | null>(null);
+  const top = 6;
+  const travel = 30;
+  const ky = top + (1 - value) * travel;
+  return (
+    <g>
+      {[10, 20, 30].map((x) => (
+        <path key={x} d={`M${x} 44 V50`} stroke={LEG} strokeWidth={1.6} />
+      ))}
+      <rect x={4} y={0} width={32} height={45} rx={2} fill="#263238" stroke="#11181c" />
+      <rect x={18.5} y={top - 1} width={3} height={travel + 2} rx={1.5} fill="#0b0f12" />
+      {Array.from({ length: 6 }, (_, i) => top + (i * travel) / 5).map((y) => (
+        <path key={y} d={`M8 ${y} H13 M27 ${y} H32`} stroke="#90a4ae" strokeWidth={0.6} />
+      ))}
+      <g
+        {...(running ? { 'data-interactive': true, style: { cursor: 'pointer' } } : {})}
+        onPointerDown={(e) => {
+          if (!running) return;
+          e.stopPropagation();
+          (e.target as globalThis.Element).setPointerCapture(e.pointerId);
+          drag.current = { y: e.clientY, v: value };
+        }}
+        onPointerMove={(e) => {
+          if (!drag.current) return;
+          const v = Math.max(0, Math.min(1, drag.current.v + (drag.current.y - e.clientY) / 60));
+          setProp('value', Math.round(v * 1000) / 1000);
+        }}
+        onPointerUp={() => (drag.current = null)}
+        onWheel={(e) => {
+          if (!running) return;
+          e.stopPropagation();
+          setProp('value', Math.max(0, Math.min(1, Math.round((value - Math.sign(e.deltaY) * 0.02) * 100) / 100)));
+        }}
+      >
+        <rect x={12} y={ky - 4} width={16} height={8} rx={1.5} fill="#d9d9d9" stroke="#888" />
+        <path d={`M13 ${ky} H27`} stroke="#333" strokeWidth={1.2} />
+      </g>
+    </g>
+  );
+}
+
 const POTS: ComponentDef[] = [
   { ...potentiometer, type: 'trimpot', name: 'Trimmer potentiometer (3296 / 3386P)', description: 'Board-mounted preset pot (multi-turn 3296 or single-turn 3386P). Drag to adjust while simulating.' },
   { ...potentiometer, type: 'pot-10turn', name: 'Precision 10-turn potentiometer (3590S)', description: 'Wire-wound 10-turn pot for fine control (e.g. bench supplies). Drag to adjust.' },
-  { ...potentiometer, type: 'slide-pot', name: 'Slide potentiometer module (10 kΩ)', description: 'Linear fader: wire the ends to VCC/GND and read the wiper (W) with an analog pin.' },
+  { ...potentiometer, type: 'slide-pot', name: 'Slide potentiometer module (10 kΩ)', description: 'Linear fader: wire the ends to VCC/GND and read the wiper (W) with an analog pin.', Render: SlidePotRender },
 ];
 
 export const ntc: ComponentDef = {

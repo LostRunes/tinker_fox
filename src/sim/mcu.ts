@@ -178,5 +178,8 @@ export function createMcu(spec: BoardSpec, fw: Firmware): McuRunner | null {
   if (spec.mcu === 'stm8') return new Stm8Mcu(fw.hex, spec.fqbn.includes('STM8S105') ? 'STM8S105' : 'STM8S103', spec.vcc);
   if (spec.mcu === 'mcs51') return new Mcs51Mcu(fw.hex, spec.clockHz, spec.codeSize ?? 8192, (spec.codeSize ?? 8192) > 4096);
   const chip = { atmega2560: ATMEGA2560, attiny85: ATTINY85, atmega32u4: ATMEGA32U4, atmega328p: ATMEGA328P, atmega8: ATMEGA8, atmega16: ATMEGA16, atmega32: ATMEGA32, attiny2313: ATTINY2313, atmega128: ATMEGA128 }[spec.mcu];
-  return new AvrMcu(fw.hex, spec.clockHz, chip);
+  const mcu = new AvrMcu(fw.hex, spec.clockHz, chip);
+  // The ADC's default reference is AVCC; avr8js assumes 5 V, so 3.3 V boards (LilyPad…) would read low.
+  mcu.runner.adc.avcc = spec.vcc;
+  return mcu;
 }

@@ -453,7 +453,32 @@ export const ldr: ComponentDef = {
 };
 
 // ── Batteries ───────────────────────────────────────────────────────────────
-function battery(type: string, name: string, volts: number, rInternal: number, color: string): ComponentDef {
+/** Coin / button cell in the 50×80 battery box: silver disc showing its "+" face, with a "−" tab
+ *  from the back (pin at x = 10) and a "+" tab welded on the face (pin at x = 40), both on y = 0. */
+export function CoinCell({ label, volts }: { label: string; volts: number }) {
+  return (
+    <g>
+      <path d="M10 0 V30" stroke={LEG} strokeWidth={1.6} />
+      <rect x={6} y={14} width={8} height={18} rx={1} fill="#9aa" stroke="#0004" strokeWidth={0.5} />
+      <circle cx={25} cy={48} r={23} fill="#8d969e" stroke="#5f676e" />
+      <circle cx={25} cy={48} r={20.5} fill="#d3d8dc" stroke="#9aa3aa" strokeWidth={0.8} />
+      <path d="M40 0 V12" stroke={LEG} strokeWidth={1.6} />
+      <path d="M36 8 H44 V22 L34 34 L28 30 L36 20 Z" fill="#b8c0c6" stroke="#6f777e" strokeWidth={0.6} />
+      <circle cx={33} cy={29} r={1} fill="#7d858c" />
+      <text x={20} y={46} fontSize={9} fill="#555" textAnchor="middle" fontWeight="bold" fontFamily="sans-serif">+</text>
+      <text x={25} y={56} fontSize={label.length > 5 ? 6 : 7} fill="#333" textAnchor="middle" fontWeight="bold" fontFamily="sans-serif">
+        {label}
+      </text>
+      <text x={25} y={63} fontSize={5} fill="#555" textAnchor="middle" fontFamily="sans-serif">
+        {volts}V
+      </text>
+      <text x={4} y={8} fontSize={6} fill="#555" textAnchor="middle" fontFamily="sans-serif">−</text>
+      <text x={47} y={8} fontSize={6} fill="#555" textAnchor="middle" fontFamily="sans-serif">+</text>
+    </g>
+  );
+}
+
+function battery(type: string, name: string, volts: number, rInternal: number, color: string, coin = false): ComponentDef {
   return {
     type,
     name,
@@ -468,7 +493,7 @@ function battery(type: string, name: string, volts: number, rInternal: number, c
     electrical(ctx) {
       ctx.add(new VoltageSource(ctx.node('+'), ctx.node('-'), volts, rInternal));
     },
-    Render: () => (
+    Render: () => (coin ? <CoinCell label={name.split(' ')[0]} volts={volts} /> : (
       <g>
         <rect x={6} y={0} width={8} height={8} rx={1} fill="#9aa" />
         <rect x={36} y={0} width={8} height={8} rx={1} fill="#9aa" />
@@ -479,7 +504,7 @@ function battery(type: string, name: string, volts: number, rInternal: number, c
         <text x={10} y={22} fontSize={10} fill="#fff" textAnchor="middle" fontFamily="sans-serif">−</text>
         <text x={40} y={22} fontSize={10} fill="#fff" textAnchor="middle" fontFamily="sans-serif">+</text>
       </g>
-    ),
+    )),
   };
 }
 
@@ -487,4 +512,4 @@ export const battery9v = battery('battery-9v', '9V battery', 9, 1.5, '#2c3e50');
 export const batteryAA2 = battery('battery-2aa', '2× AA battery pack', 3, 0.3, '#1f6f43');
 export const batteryLiion = battery('battery-18650', '18650 Li-ion cell', 3.7, 0.08, '#7a2fb0');
 export const batteryAA = battery('battery-aa', 'AA cell', 1.5, 0.15, '#c0392b');
-export const batteryCoin = battery('battery-cr2032', 'CR2032 coin cell', 3, 15, '#8d969e');
+export const batteryCoin = battery('battery-cr2032', 'CR2032 coin cell', 3, 15, '#8d969e', true);

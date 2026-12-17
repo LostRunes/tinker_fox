@@ -21,20 +21,42 @@ const GUID: &str = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 
 type Pending = Arc<Mutex<HashMap<String, TcpStream>>>;
 
-/// Starts the bridge on a free local port and returns its base URL (ws://127.0.0.1:PORT/__net).
+/// Largest WebSocket frame accepted; a bigger claimed length closes the connection instead of allocating it.
+const MAX_FRAME: u64 = 16 << 20;
+
+/// A random path segment only the app knows, so other programs on this computer (or web pages probing local
+/// ports) can't use the bridge as a network proxy.
+fn secret() -> String {
+    use std::collections::hash_map::RandomState;
+    use std::hash::{BuildHasher, Hasher};
+    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+    (0..2)
+        .map(|i| {
+            let mut h = RandomState::new().build_hasher();
+            h.write_u128(nanos ^ i);
+            h.write_u32(std::process::id());
+            format!("{:016x}", h.finish())
+        })
+        .collect()
+}
+
+/// Starts the bridge on a free local port and returns its base URL (ws://127.0.0.1:PORT/<secret>/__net).
 pub fn start() -> io::Result<String> {
     let listener = TcpListener::bind("127.0.0.1:0")?;
     let port = listener.local_addr()?.port();
     let pending: Pending = Arc::default();
+    let prefix: Arc<str> = format!("/{}", secret()).into();
+    let base = format!("ws://127.0.0.1:{port}{prefix}/__net");
     thread::spawn(move || {
         for stream in listener.incoming().flatten() {
             let pending = pending.clone();
+            let prefix = prefix.clone();
             thread::spawn(move || {
-                let _ = serve(stream, pending);
+                let _ = serve(stream, pending, &prefix);
             });
         }
     });
-    Ok(format!("ws://127.0.0.1:{port}/__net"))
+    Ok(base)
 }
 
 // ── WebSocket (RFC 6455, server side) ──────────────────────────────────────
@@ -102,6 +124,9 @@ fn read_msg(rx: &mut TcpStream, tx: &WsTx) -> Msg {
             }
             len = u64::from_be_bytes(b);
         }
+        if len > MAX_FRAME {
+            return Msg::Close;
+        }
         let mut mask = [0u8; 4];
         if h[1] & 0x80 != 0 && rx.read_exact(&mut mask).is_err() {
             return Msg::Close;
@@ -128,7 +153,7 @@ fn read_msg(rx: &mut TcpStream, tx: &WsTx) -> Msg {
 }
 
 /// Performs the upgrade and dispatches on the path.
-fn serve(mut stream: TcpStream, pending: Pending) -> io::Result<()> {
+fn serve(mut stream: TcpStream, pending: Pending, prefix: &str) -> io::Result<()> {
     let mut req = Vec::new();
     let mut byte = [0u8; 1];
     while !req.ends_with(b"\r\n\r\n") {
@@ -139,6 +164,11 @@ fn serve(mut stream: TcpStream, pending: Pending) -> io::Result<()> {
     }
     let req = String::from_utf8_lossy(&req).into_owned();
     let target = req.split_whitespace().nth(1).unwrap_or("/").to_string();
+    // Without the secret prefix: refuse before upgrading.
+    let Some(target) = target.strip_prefix(prefix).filter(|t| t.starts_with("/__net/")).map(str::to_string) else {
+        let _ = stream.write_all(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        return Ok(());
+    };
     let key = req
         .lines()
         .find_map(|l| l.split_once(':').filter(|(k, _)| k.trim().eq_ignore_ascii_case("sec-websocket-key")).map(|(_, v)| v.trim().to_string()))
@@ -434,9 +464,11 @@ mod tests {
 
     /// A minimal WebSocket client: upgrade, then masked frames out.
     fn client(url_path: &str, bridge: &str) -> TcpStream {
-        let addr = bridge.trim_start_matches("ws://").split('/').next().unwrap().to_string();
+        // url_path starts with /__net; the bridge's base URL carries its secret prefix before that.
+        let (addr, base) = bridge.trim_start_matches("ws://").split_once('/').unwrap();
+        let prefix = format!("/{}", base.trim_end_matches("__net").trim_end_matches('/'));
         let mut s = TcpStream::connect(addr).unwrap();
-        write!(s, "GET {url_path} HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n").unwrap();
+        write!(s, "GET {prefix}{url_path} HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n").unwrap();
         let mut head = Vec::new();
         let mut b = [0u8; 1];
         while !head.ends_with(b"\r\n\r\n") {
@@ -519,6 +551,17 @@ mod tests {
         let (op, reply) = recv(&mut ws);
         assert_eq!(op, 2);
         assert!(String::from_utf8_lossy(&reply).starts_with("HTTP/1.1"));
+    }
+
+    #[test]
+    fn refuses_connections_without_the_secret() {
+        let bridge = start().unwrap();
+        let addr = bridge.trim_start_matches("ws://").split('/').next().unwrap().to_string();
+        let mut s = TcpStream::connect(addr).unwrap();
+        write!(s, "GET /__net/tcp?host=127.0.0.1&port=1 HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n").unwrap();
+        let mut reply = String::new();
+        let _ = s.read_to_string(&mut reply);
+        assert!(reply.starts_with("HTTP/1.1 403"), "{reply}");
     }
 
     #[test]

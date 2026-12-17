@@ -62,7 +62,18 @@ function throwSwitch(o: ThrowSpec): ComponentDef {
             setProp('position', next);
           }}
         >
+          {pins.map((p) => (
+            <g key={p.id}>
+              <rect x={p.x - 5} y={Math.round(p.y / 10) * 10 - 2.5} width={10} height={5} rx={1} fill={LEG} stroke="#7d8389" strokeWidth={0.5} />
+              <circle cx={p.x === 10 ? p.x - 2 : p.x + 2} cy={Math.round(p.y / 10) * 10} r={1} fill="#555" />
+            </g>
+          ))}
           <rect x={12} y={2} width={36} height={height - 4} rx={4} fill={o.art === 'rocker' ? '#212121' : o.art === 'slide' ? '#1d3f75' : '#9e9e9e'} />
+          {pins.map((p) => (
+            <text key={p.id} x={p.x === 10 ? 14 : 46} y={Math.round(p.y / 10) * 10 + 1.2} fontSize={3.2} fill={o.art === 'toggle' ? '#222' : '#fff'} textAnchor={p.x === 10 ? 'start' : 'end'} fontFamily={FONT} fontWeight={700}>
+              {p.id.startsWith('COM') ? 'C' : p.id.slice(-1)}
+            </text>
+          ))}
           {o.art === 'toggle' && <path d={`M30 ${height / 2} L${22 + 16 * frac} ${height / 2 - 18}`} stroke="#eceff1" strokeWidth={4} strokeLinecap="round" />}
           {o.art === 'toggle' && <circle cx={30} cy={height / 2} r={6} fill="#cfd8dc" stroke="#777" />}
           {o.art === 'rocker' && <rect x={16} y={6 + frac * (height - 30)} width={28} height={18} rx={2} fill={frac > 0 ? '#e53935' : '#424242'} />}
@@ -299,12 +310,18 @@ export const rotarySelector: ComponentDef = {
         {ROTARY_PINS.map((p, i) => (
           <path key={p} d={`M${10 + i * 10} 48 V60`} stroke={LEG} strokeWidth={1.2} />
         ))}
-        <circle cx={70} cy={24} r={22} fill="#37474f" />
-        <g transform={`rotate(${(pos - 1) * 30 - 165} 70 24)`}>
-          <rect x={67} y={6} width={6} height={20} rx={2} fill="#eceff1" />
+        <rect x={4} y={38} width={132} height={12} rx={2} fill="#8d6e63" stroke="#5d4037" strokeWidth={0.6} />
+        {ROTARY_PINS.map((p, i) => (
+          <text key={p} x={10 + i * 10} y={46.2} fontSize={p === 'COM' ? 3 : 3.6} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={700}>
+            {p}
+          </text>
+        ))}
+        <circle cx={70} cy={19} r={17} fill="#37474f" />
+        <g transform={`rotate(${(pos - 1) * 30 - 165} 70 19)`}>
+          <rect x={67.5} y={4} width={5} height={16} rx={2} fill="#eceff1" />
         </g>
-        <text x={70} y={52} fontSize={5} textAnchor="middle" fontFamily={FONT}>
-          {pos}
+        <text x={100} y={22} fontSize={6} fill="#333" fontFamily={FONT} fontWeight={800}>
+          POS {pos}
         </text>
       </g>
     );
@@ -382,12 +399,17 @@ function bareRelay(o: RelaySpec): ComponentDef {
             <path key={p} d={`M${10 + i * 10} 40 V50`} stroke={LEG} strokeWidth={1.4} />
           ))}
           <rect x={4} y={4} width={w - 8} height={36} rx={2} fill={o.color} stroke="#0004" />
-          <text x={w / 2} y={20} fontSize={5} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
+          <text x={w / 2} y={15} fontSize={Math.min(5, (w - 12) / (o.name.split(' (')[0].length * 0.62))} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
             {o.name.split(' (')[0]}
           </text>
-          <text x={w / 2} y={30} fontSize={4.5} fill="#fff" textAnchor="middle" fontFamily={FONT}>
+          <text x={w / 2} y={25} fontSize={4.5} fill="#fff" textAnchor="middle" fontFamily={FONT}>
             {part.props.coil} V · {on ? 'ON' : 'off'}
           </text>
+          {pins.map((p, i) => (
+            <text key={p} x={10 + i * 10} y={37} fontSize={p.length > 3 ? 2.8 : 3.2} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={700}>
+              {p.startsWith('COIL') ? 'Coil' : p}
+            </text>
+          ))}
         </g>
       );
     },

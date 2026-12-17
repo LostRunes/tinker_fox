@@ -4,25 +4,76 @@ import type { ComponentDef } from './types';
 import { BJT, type BjtModel, Mosfet, type MosfetModel, ParasiticCapacitor } from '../sim/devices';
 import { Diode, type DiodeModel, type Element, Resistor, type Stamper } from '../sim/solver';
 import { Axial, To220, To92, to220Pins, to92Pins } from './packages';
+import { LEG } from './common';
 
 const BJT_LABELS = { C: 'Collector', B: 'Base', E: 'Emitter' } as const;
+const FONT = "'Nunito', sans-serif";
 
-function bjt(type: string, name: string, desc: string, pnp: boolean, pkg: 'to92' | 'to220', order: [string, string, string], model: BjtModel): ComponentDef {
+/** TO-3 metal power can in the TO-220 footprint (pins at x = 10, 20, 30 on y = 70). */
+function To3({ label, pins }: { label: string; pins: [string, string, string] }) {
+  return (
+    <g>
+      {[10, 30].map((x) => (
+        <path key={x} d={`M${x} 42 V70`} stroke={LEG} strokeWidth={2} />
+      ))}
+      <path d="M20 50 V70" stroke={LEG} strokeWidth={2} />
+      <path d="M20 0 C31 0 38 14 38 26 C38 38 31 52 20 52 C9 52 2 38 2 26 C2 14 9 0 20 0 Z" fill="#c4c8cc" stroke="#8a8f96" />
+      <circle cx={20} cy={6} r={2.6} fill="#fff" stroke="#8a8f96" />
+      <circle cx={20} cy={46} r={2.6} fill="#fff" stroke="#8a8f96" />
+      <circle cx={20} cy={26} r={14} fill="#d7dbdf" stroke="#8a8f96" />
+      <circle cx={20} cy={26} r={11} fill="#e6e9ec" stroke="#b4b9bf" strokeWidth={0.6} />
+      <text x={20} y={25} fontSize={5} fill="#333" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
+        {label}
+      </text>
+      <text x={20} y={32} fontSize={4} fill="#555" textAnchor="middle" fontFamily={FONT}>
+        {pins.join(' ')}
+      </text>
+    </g>
+  );
+}
+
+/** Small metal can (TO-18 / TO-39) with its index tab, in the TO-92 footprint (pins on y = 40). */
+function MetalCan({ label, pins }: { label: string; pins: [string, string, string] }) {
+  return (
+    <g>
+      {[10, 20, 30].map((x) => (
+        <path key={x} d={`M${x} 26 V40`} stroke={LEG} strokeWidth={1.6} />
+      ))}
+      <path d="M7 24 L3 28 L5.5 30.5 L10 26.5 Z" fill="#b4b9bf" stroke="#8a8f96" strokeWidth={0.6} />
+      <circle cx={20} cy={15} r={14} fill="#c4c8cc" stroke="#8a8f96" />
+      <circle cx={20} cy={15} r={11.5} fill="#e0e3e6" stroke="#b4b9bf" strokeWidth={0.6} />
+      <text x={20} y={15} fontSize={5} fill="#333" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
+        {label}
+      </text>
+      <text x={20} y={22} fontSize={4} fill="#555" textAnchor="middle" fontFamily={FONT}>
+        {pins.join(' ')}
+      </text>
+    </g>
+  );
+}
+
+function bjt(type: string, name: string, desc: string, pnp: boolean, pkg: 'to92' | 'to220' | 'can' | 'to3', order: [string, string, string], model: BjtModel): ComponentDef {
   const labels = order.map((p) => BJT_LABELS[p as keyof typeof BJT_LABELS]) as [string, string, string];
+  const small = pkg === 'to92' || pkg === 'can';
   return {
     type,
     name,
     category: 'Semiconductors',
     description: `${desc} ${pnp ? 'PNP' : 'NPN'}, pins ${order.join('-')}${pkg === 'to92' ? ' (flat side facing you)' : ''}.`,
     width: 40,
-    height: pkg === 'to92' ? 40 : 70,
-    pins: pkg === 'to92' ? to92Pins(order, labels) : to220Pins(order, labels),
+    height: small ? 40 : 70,
+    pins: small ? to92Pins(order, labels) : to220Pins(order, labels),
     electrical(ctx) {
       const q = new BJT(ctx.node('C'), ctx.node('B'), ctx.node('E'), pnp, model);
       ctx.add(q);
       ctx.probe('ic', (v) => q.collectorCurrent(v));
     },
-    Render: () => (pkg === 'to92' ? <To92 label={name.split(' ')[0]} pins={order} /> : <To220 label={name.split(' ')[0]} pins={order} />),
+    Render: () => {
+      const label = name.split(' ')[0];
+      if (pkg === 'can') return <MetalCan label={label} pins={order} />;
+      if (pkg === 'to3') return <To3 label={label} pins={order} />;
+      return pkg === 'to92' ? <To92 label={label} pins={order} /> : <To220 label={label} pins={order} />;
+    },
   };
 }
 
@@ -30,7 +81,7 @@ const BJTS = [
   bjt('2n3904', '2N3904 NPN transistor', 'General-purpose 200 mA', false, 'to92', ['E', 'B', 'C'], { bf: 200, is: 6.7e-15 }),
   bjt('2n3906', '2N3906 PNP transistor', 'General-purpose 200 mA', true, 'to92', ['E', 'B', 'C'], { bf: 180, is: 1.4e-15 }),
   bjt('bc337', 'BC337 NPN transistor', '800 mA switching', false, 'to92', ['C', 'B', 'E'], { bf: 250, is: 4e-14 }),
-  bjt('bc107', 'BC107 / BC108 NPN transistor', 'Classic metal-can lab transistor (100 mA)', false, 'to92', ['C', 'B', 'E'], { bf: 250, is: 1e-14 }),
+  bjt('bc107', 'BC107 / BC108 NPN transistor', 'Classic metal-can lab transistor (100 mA)', false, 'can', ['C', 'B', 'E'], { bf: 250, is: 1e-14 }),
   bjt('bc182', 'BC182 NPN transistor', 'General-purpose 200 mA', false, 'to92', ['C', 'B', 'E'], { bf: 200, is: 1e-14 }),
   bjt('bf495', 'BF495 NPN RF transistor', 'Medium-frequency amplifier (30 mA)', false, 'to92', ['C', 'B', 'E'], { bf: 100, is: 5e-15 }),
   bjt('sl100', 'SL100 NPN transistor', 'Medium-power 500 mA (lab staple)', false, 'to92', ['E', 'B', 'C'], { bf: 150, is: 2e-14 }),
@@ -44,9 +95,9 @@ const BJTS = [
   bjt('mje2955', 'MJE2955T PNP power transistor', '10 A power', true, 'to220', ['B', 'C', 'E'], { bf: 50, is: 1e-12 }),
   bjt('mje340', 'MJE340 NPN high-voltage transistor', '300 V, 500 mA', false, 'to220', ['E', 'C', 'B'], { bf: 60, is: 1e-13 }),
   bjt('mje350', 'MJE350 PNP high-voltage transistor', '300 V, 500 mA', true, 'to220', ['E', 'C', 'B'], { bf: 60, is: 1e-13 }),
-  bjt('2n3055', '2N3055 NPN power transistor (TO-3)', '15 A power, the classic TO-3 can', false, 'to220', ['B', 'C', 'E'], { bf: 40, is: 2e-12 }),
-  bjt('2n3773', '2N3773 NPN power transistor (TO-3)', '16 A, 140 V', false, 'to220', ['B', 'C', 'E'], { bf: 30, is: 2e-12 }),
-  bjt('bd115', 'BD115 NPN high-voltage transistor', '180 V video amplifier', false, 'to92', ['E', 'B', 'C'], { bf: 60, is: 5e-15 }),
+  bjt('2n3055', '2N3055 NPN power transistor (TO-3)', '15 A power, the classic TO-3 can', false, 'to3', ['B', 'C', 'E'], { bf: 40, is: 2e-12 }),
+  bjt('2n3773', '2N3773 NPN power transistor (TO-3)', '16 A, 140 V', false, 'to3', ['B', 'C', 'E'], { bf: 30, is: 2e-12 }),
+  bjt('bd115', 'BD115 NPN high-voltage transistor', '180 V video amplifier', false, 'can', ['E', 'B', 'C'], { bf: 60, is: 5e-15 }),
 ];
 
 /** TIP122: NPN Darlington, like the TIP120 but rated 100 V. */

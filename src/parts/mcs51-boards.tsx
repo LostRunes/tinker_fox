@@ -150,7 +150,7 @@ export const at89Trainer: ComponentDef = {
       </text>
       {BITS.map((b) => {
         const on = Math.min(1, (state[`led${b}`] ?? 0) / 0.002);
-        const x = 140 + b * 12;
+        const x = 126 + b * 9;
         return (
           <g key={b}>
             {on > 0.03 && <Glow cx={x} cy={44} r={6} color="#ff3b2f" intensity={on} />}

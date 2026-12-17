@@ -5,6 +5,7 @@ import type { ComponentDef } from '../types';
 import { PinDevice } from '../../sim/device';
 import { Resistor, type Stamper, VoltageSource } from '../../sim/solver';
 import { FONT, nodesOf } from './sensors';
+import { LEG } from '../common';
 import { UartDevice } from './uart';
 import { clamp } from './sensors-i2c';
 import { canBroadcast } from './batch10';
@@ -181,6 +182,10 @@ const here3: ComponentDef = {
   },
   Render: () => (
     <g>
+      {HERE3_PINS.map((id, i) => (
+        <path key={id} d={`M${10 + i * 15} 58 V70`} stroke={LEG} strokeWidth={1.4} />
+      ))}
+      <rect x={6} y={55} width={58} height={7} rx={1} fill="#eeeeee" stroke="#9e9e9e" />
       <circle cx={35} cy={30} r={29} fill="#212121" stroke="#000" />
       <circle cx={35} cy={30} r={22} fill="none" stroke="#4fc3f7" strokeWidth={2} opacity={0.6} />
       <text x={35} y={33} fontSize={8} fill="#fff" textAnchor="middle" fontFamily={FONT}>
@@ -318,6 +323,9 @@ const vtx: ComponentDef = {
   },
   Render: () => (
     <g>
+      {VTX_PINS.map((id, i) => (
+        <path key={id} d={`M${10 + i * 15} 40 V50`} stroke={LEG} strokeWidth={1.4} />
+      ))}
       <rect x={4} y={0} width={62} height={42} rx={3} fill="#263238" />
       <circle cx={52} cy={12} r={6} fill="#d4af37" />
       <text x={28} y={24} fontSize={7} fill="#fff" textAnchor="middle" fontFamily={FONT}>
@@ -395,6 +403,9 @@ const fpvRx: ComponentDef = {
     const locked = (state.locked ?? 0) > 0.5;
     return (
       <g>
+        {FPV_PINS.map((id, i) => (
+          <path key={id} d={`M${10 + i * 15} 60 V70`} stroke={LEG} strokeWidth={1.4} />
+        ))}
         <rect x={4} y={0} width={82} height={62} rx={3} fill="#37474f" />
         <rect x={12} y={8} width={46} height={34} fill={locked ? '#1e88e5' : '#9e9e9e'} />
         {locked ? (

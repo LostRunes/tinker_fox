@@ -395,7 +395,17 @@ const nx4: ComponentDef = (() => {
       const k = part.props.mode === 'off' ? 0 : (part.props.gain / 100) * 2e-6;
       ctx.add(new Nx4(n, { AIL: -k * part.props.roll, ELE: -k * part.props.pitch, RUD: -k * part.props.yaw }));
     },
-    Render: () => <Panel w={90} h={70} color="#1b1b1b" title="NX4 PRO" left={left} right={right} />,
+    // Outputs sit one row lower than the inputs, so their labels are drawn here at the pin rows.
+    Render: () => (
+      <g>
+        <Panel w={90} h={70} color="#1b1b1b" title="NX4 PRO" left={left} />
+        {right.map((p, i) => (
+          <text key={p} x={86} y={21.5 + i * 10} fontSize={3.8} fill="#fff" textAnchor="end">
+            {p}
+          </text>
+        ))}
+      </g>
+    ),
   };
 })();
 
@@ -513,8 +523,16 @@ const hvGen: ComponentDef = {
   },
   Render: ({ state }) => (
     <g>
+      <path d="M0 15 H8" stroke="#d32f2f" strokeWidth={1.6} />
+      <path d="M0 35 H8" stroke="#212121" strokeWidth={1.6} />
       <rect x={4} y={8} width={52} height={34} rx={6} fill="#1b1b1b" stroke="#000" />
-      <text x={30} y={28} fontSize={6} fill="#ffeb3b" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
+      <text x={8} y={16.3} fontSize={3.6} fill="#fff" fontFamily={FONT} fontWeight={700}>
+        IN+
+      </text>
+      <text x={8} y={36.3} fontSize={3.6} fill="#fff" fontFamily={FONT} fontWeight={700}>
+        IN−
+      </text>
+      <text x={32} y={28} fontSize={6} fill="#ffeb3b" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
         ⚡ HV
       </text>
       <path d="M56 18 L74 14 M56 32 L74 36" stroke="#d32f2f" strokeWidth={2} />
@@ -547,7 +565,15 @@ const irIlluminator: ComponentDef = {
   },
   Render: ({ state }) => (
     <g>
+      <path d="M0 25 H12" stroke="#d32f2f" strokeWidth={1.6} />
+      <path d="M0 45 H12" stroke="#212121" strokeWidth={1.6} />
       <circle cx={38} cy={35} r={32} fill="#212121" stroke="#000" />
+      <text x={1} y={22.5} fontSize={3} fill="#333" fontFamily={FONT} fontWeight={700}>
+        +12V
+      </text>
+      <text x={1} y={50.5} fontSize={3} fill="#333" fontFamily={FONT} fontWeight={700}>
+        GND
+      </text>
       {Array.from({ length: 36 }, (_, i) => {
         const ring = i < 12 ? 12 : 24;
         const k = i < 12 ? i : i - 12;

@@ -9,9 +9,27 @@ import { Board, FONT, headerPins, nodesOf } from './sensors';
 import { Resistor } from '../../sim/solver';
 import { LEG } from '../common';
 
+/** Where the base drawing prints its own model name: painted over so the variant shows its own. */
+interface NamePlate {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  fill: string;
+  ink: string;
+  size: number;
+}
+const PLATES: Record<string, NamePlate> = {
+  // SIM800L: the grey shield can carries the name.
+  [sim800l.type]: { x: 10, y: 4, w: 34, h: 20, fill: '#9e9e9e', ink: '#333', size: 4 },
+  // HC-05: the dark module carries the name.
+  [hc05.type]: { x: 10, y: 4, w: 50, h: 36, fill: '#2b2b2b', ink: '#ccc', size: 5 },
+};
+
 /** Same behaviour as `base`, relabelled for a sibling module. */
 function variant(base: ComponentDef, type: string, name: string, description: string, label: string): ComponentDef {
   const Inner = base.Render;
+  const plate = PLATES[base.type];
   return {
     ...base,
     type,
@@ -20,10 +38,21 @@ function variant(base: ComponentDef, type: string, name: string, description: st
     Render: (props) => (
       <g>
         <Inner {...props} />
-        <rect x={8} y={2} width={Math.min(base.width - 16, 60)} height={9} rx={1} fill="#000000aa" />
-        <text x={10} y={9} fontSize={5} fill="#fff" fontFamily={FONT} fontWeight={800}>
-          {label}
-        </text>
+        {plate ? (
+          <>
+            <rect x={plate.x} y={plate.y} width={plate.w} height={plate.h} rx={1} fill={plate.fill} />
+            <text x={plate.x + plate.w / 2} y={plate.y + plate.h / 2 + plate.size * 0.35} fontSize={Math.min(plate.size, (plate.w - 4) / (label.length * 0.62))} fill={plate.ink} textAnchor="middle" fontFamily={FONT} fontWeight={700}>
+              {label}
+            </text>
+          </>
+        ) : (
+          <>
+            <rect x={8} y={2} width={Math.min(base.width - 16, 60)} height={9} rx={1} fill="#000000aa" />
+            <text x={10} y={9} fontSize={5} fill="#fff" fontFamily={FONT} fontWeight={800}>
+              {label}
+            </text>
+          </>
+        )}
       </g>
     ),
   };
@@ -68,9 +97,9 @@ function gpsCompass(type: string, name: string, description: string, label: stri
     },
     Render: () => (
       <g>
-        <circle cx={40} cy={34} r={32} fill="#212121" />
-        <circle cx={40} cy={34} r={20} fill="#c9a74a" opacity={0.8} />
-        <text x={40} y={36} fontSize={6} fill="#111" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
+        <circle cx={40} cy={30} r={28} fill="#212121" />
+        <circle cx={40} cy={30} r={18} fill="#c9a74a" opacity={0.8} />
+        <text x={40} y={32} fontSize={6} fill="#111" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
           {label}
         </text>
         {pins.map((p, i) => (

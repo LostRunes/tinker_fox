@@ -12,3 +12,4 @@ tsconfig.tsbuildinfo
 /nul
 release/microsoft-store/*.msix
 release/microsoft-store/build/
+release/*.exe

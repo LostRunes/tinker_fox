@@ -312,6 +312,11 @@ const esp01At: ComponentDef = {
       <text x={30} y={36} fontSize={4} fill="#fff" textAnchor="middle" fontFamily={FONT}>
         ESP-01 · AT
       </text>
+      {/* 2×4 header on the module's edge */}
+      <rect x={4} y={44} width={48} height={16} fill="#2b2b2b" stroke="#111" strokeWidth={0.6} />
+      {ESP01_PINS.map((id, i) => (
+        <rect key={id} x={10 + (i % 4) * 12 - 1.5} y={(i < 4 ? 50 : 60) - 1.5} width={3} height={3} fill="#d4af37" />
+      ))}
     </g>
   ),
 };

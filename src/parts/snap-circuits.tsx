@@ -83,7 +83,7 @@ function viaBase(base: ComponentDef, map: Record<string, string>, props: Record<
 }
 
 const bodyText = (text: string, color = '#fff') => (_p: PartRenderProps, w: number) => (
-  <text x={w / 2} y={13} fontSize={6.5} fill={color} textAnchor="middle" fontFamily={FONT}>
+  <text x={w / 2} y={8.6} fontSize={5.4} fill={color} textAnchor="middle" fontFamily={FONT}>
     {text}
   </text>
 );

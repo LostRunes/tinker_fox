@@ -5,6 +5,7 @@ import { PinDevice } from '../../sim/device';
 import { Regulator } from '../../sim/devices';
 import { type Element, GMIN, Resistor, type StepInfo, type Stamper, at } from '../../sim/solver';
 import { useViews } from '../../sim/traces';
+import { LEG } from '../common';
 import { FONT, nodesOf } from './sensors';
 import { Panel } from './modules4';
 
@@ -132,8 +133,19 @@ const megger: ComponentDef = {
         <text x={55} y={44} fontSize={6} textAnchor="middle" fontFamily={FONT} fontWeight={800}>
           {part.props.volts} V {part.props.test ? '· TEST' : ''}
         </text>
-        <text x={30} y={68} fontSize={6} textAnchor="middle" fontFamily={FONT}>L</text>
-        <text x={80} y={68} fontSize={6} textAnchor="middle" fontFamily={FONT}>E</text>
+        {[
+          ['L', 30, '#d32f2f'],
+          ['E', 80, '#212121'],
+        ].map(([l, x, c]) => (
+          <g key={l as string}>
+            <path d={`M${x} 62 V80`} stroke={c as string} strokeWidth={2} />
+            <circle cx={x as number} cy={60} r={4.5} fill="#212121" stroke={c as string} strokeWidth={1.2} />
+            <circle cx={x as number} cy={60} r={1.8} fill="#9e9e9e" />
+            <text x={(x as number) + 7} y={62} fontSize={6} fontFamily={FONT} fontWeight={800}>
+              {l}
+            </text>
+          </g>
+        ))}
       </g>
     );
   },
@@ -244,8 +256,19 @@ const lcrMeter: ComponentDef = {
       <text x={55} y={50} fontSize={6} textAnchor="middle" fill="#fff" fontFamily={FONT} fontWeight={800}>
         LCR · {Number(part.props.freq) >= 1000 ? `${Number(part.props.freq) / 1000} kHz` : `${part.props.freq} Hz`}
       </text>
-      <text x={35} y={76} fontSize={6} textAnchor="middle" fill="#ef5350">+</text>
-      <text x={75} y={76} fontSize={6} textAnchor="middle" fill="#fff">−</text>
+      {[
+        ['+', 35, '#d32f2f'],
+        ['−', 75, '#212121'],
+      ].map(([l, x, c]) => (
+        <g key={l as string}>
+          <path d={`M${x} 66 V90`} stroke={c as string} strokeWidth={2} />
+          <circle cx={x as number} cy={64} r={4.5} fill="#111" stroke={c === '#212121' ? '#9e9e9e' : (c as string)} strokeWidth={1.2} />
+          <circle cx={x as number} cy={64} r={1.8} fill="#9e9e9e" />
+          <text x={(x as number) + 7} y={66} fontSize={6} fill={l === '+' ? '#ef5350' : '#fff'}>
+            {l}
+          </text>
+        </g>
+      ))}
     </g>
   ),
 };
@@ -454,9 +477,13 @@ const lcrT4: ComponentDef = {
       <Lcd id={part.id} x={8} y={8} w={94} h={26} />
       <rect x={20} y={48} width={70} height={18} rx={2} fill="#212121" />
       {['1', '2', '3'].map((id, i) => (
-        <text key={id} x={30 + i * 25} y={60} fontSize={7} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
-          {id}
-        </text>
+        <g key={id}>
+          <path d={`M${30 + i * 25} 62 V90`} stroke={LEG} strokeWidth={1.6} />
+          <rect x={27 + i * 25} y={82} width={6} height={5} rx={1} fill={['#d32f2f', '#fbc02d', '#212121'][i]} />
+          <text x={30 + i * 25} y={58} fontSize={7} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
+            {id}
+          </text>
+        </g>
       ))}
     </g>
   ),
@@ -504,7 +531,17 @@ const scrDimmer: ComponentDef = {
   },
   Render: ({ part }) => (
     <g>
-      <Panel w={80} h={60} color="#37474f" title="SCR 4000W" left={['L-IN', 'N']} right={['L-OUT']} />
+      <Panel w={80} h={60} color="#37474f" title="SCR 4000W" />
+      {/* Labels at the pin rows (15 / 45), not Panel's 10-unit grid. */}
+      <text x={4} y={16.3} fontSize={3.8} fill="#fff">
+        L-IN
+      </text>
+      <text x={4} y={46.3} fontSize={3.8} fill="#fff">
+        N
+      </text>
+      <text x={76} y={16.3} fontSize={3.8} fill="#fff" textAnchor="end">
+        L-OUT
+      </text>
       <circle cx={45} cy={38} r={10} fill="#212121" stroke="#9e9e9e" />
       <g transform={`rotate(${-135 + 2.7 * part.props.level} 45 38)`}>
         <rect x={44} y={29} width={2} height={7} fill="#fff" />
@@ -609,6 +646,17 @@ const hubMotor: ComponentDef = {
         <text x={55} y={53} fontSize={6} textAnchor="middle" fontFamily={FONT} fontWeight={800}>
           {Math.round(state.kmh ?? 0)} km/h
         </text>
+        {/* Axle cable down to the phase + Hall connector. */}
+        <path d="M55 70 V99" stroke="#616161" strokeWidth={3} />
+        <rect x={3} y={99} width={104} height={7} rx={1.5} fill="#37474f" stroke="#111" strokeWidth={0.5} />
+        {HUB_PINS.map((p, i) => (
+          <g key={p}>
+            <path d={`M${10 + i * 12.5} 106 V110`} stroke={LEG} strokeWidth={1.4} />
+            <text x={10 + i * 12.5} y={104} fontSize={3.4} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={700}>
+              {p}
+            </text>
+          </g>
+        ))}
       </g>
     );
   },

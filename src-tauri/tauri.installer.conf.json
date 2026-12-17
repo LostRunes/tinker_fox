@@ -1,0 +1,16 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "version": "0.1.1",
+  "bundle": {
+    "targets": ["nsis"],
+    "resources": {
+      "../release/microsoft-store/build/stage/tools/": "tools/"
+    },
+    "windows": {
+      "nsis": {
+        "compression": "lzma",
+        "installMode": "currentUser"
+      }
+    }
+  }
+}

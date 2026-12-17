@@ -308,23 +308,30 @@ interface FcSpec {
   w?: number;
 }
 
-function FcDisplay({ id, lcd }: { id: string; lcd: boolean }) {
+/** Text colour for a board: dark on light bodies, white on dark ones. */
+function inkFor(color: string) {
+  const c = parseInt(color.slice(1), 16);
+  const luma = (0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255)) / 255;
+  return luma > 0.6 ? '#212121' : '#fff';
+}
+
+function FcDisplay({ id, lcd, ink }: { id: string; lcd: boolean; ink: string }) {
   const v = useViews((s) => s.views.get(id)) as { armed?: boolean; motors?: number[]; signal?: boolean } | undefined;
   const text = !v ? 'NO POWER' : !v.signal ? 'NO RX SIGNAL' : v.armed ? 'ARMED' : 'SAFE';
   return lcd ? (
     <g>
-      <rect x={14} y={14} width={76} height={30} rx={2} fill="#9ccc65" stroke="#333" />
-      <text x={52} y={27} fontSize={6} fill="#1b1b1b" textAnchor="middle" fontFamily="monospace">
+      <rect x={24} y={14} width={64} height={30} rx={2} fill="#9ccc65" stroke="#333" />
+      <text x={56} y={27} fontSize={6} fill="#1b1b1b" textAnchor="middle" fontFamily="monospace">
         {text}
       </text>
-      <text x={52} y={37} fontSize={4.4} fill="#1b1b1b" textAnchor="middle" fontFamily="monospace">
+      <text x={56} y={37} fontSize={4.4} fill="#1b1b1b" textAnchor="middle" fontFamily="monospace">
         {(v?.motors ?? []).slice(0, 4).join(' ')}
       </text>
     </g>
   ) : (
     <g>
       <circle cx={20} cy={20} r={3} fill={v?.armed ? '#ff3b2f' : '#4caf50'} />
-      <text x={28} y={22} fontSize={5} fill="#fff" fontFamily={FONT}>
+      <text x={28} y={22} fontSize={5} fill={ink} fontFamily={FONT}>
         {text}
       </text>
     </g>
@@ -339,6 +346,7 @@ function flightController(o: FcSpec): ComponentDef {
   const left = [...(o.aio ? ['BAT+', 'BAT-'] : []), '5V', 'GND', ...inputPins, ...telem, 'VBAT'];
   const right = motorPins;
   const w = o.w ?? 110;
+  const ink = inkFor(o.color);
   const h = Math.max(left.length, right.length) * 10 + 20;
   const pins: PinDef[] = [...left.map((id, i) => ({ id, x: 0, y: 10 + i * 10, ground: id === 'GND' || id === 'BAT-' || undefined })), ...right.map((id, i) => ({ id, x: w, y: 10 + i * 10 }))];
   return {
@@ -378,12 +386,12 @@ function flightController(o: FcSpec): ComponentDef {
     Render: ({ part }) => (
       <g>
         <rect x={4} y={0} width={w - 8} height={h} rx={4} fill={o.color} stroke="#111" />
-        <FcDisplay id={part.id} lcd={!!o.lcd} />
-        <text x={w / 2} y={h - 6} fontSize={5} fill="#fff" textAnchor="middle" fontFamily={FONT}>
+        <FcDisplay id={part.id} lcd={!!o.lcd} ink={ink} />
+        <text x={w / 2} y={h - 6} fontSize={5} fill={ink} textAnchor="middle" fontFamily={FONT}>
           {o.name.split(' (')[0]}
         </text>
         {pins.map((p) => (
-          <text key={p.id} x={p.x < w / 2 ? p.x + 8 : p.x - 8} y={p.y + 2} fontSize={4} fill="#fff" textAnchor={p.x < w / 2 ? 'start' : 'end'} fontFamily={FONT}>
+          <text key={p.id} x={p.x < w / 2 ? p.x + 8 : p.x - 8} y={p.y + 2} fontSize={4} fill={ink} textAnchor={p.x < w / 2 ? 'start' : 'end'} fontFamily={FONT}>
             {p.id}
           </text>
         ))}

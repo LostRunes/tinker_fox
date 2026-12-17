@@ -7,12 +7,18 @@ import { useLayout } from './layout';
 
 export async function save(saveAs = false) {
   const { project, fileName } = useStore.getState();
-  const name = await saveProject(project, fileName, saveAs);
-  if (name) useStore.setState({ fileName: name });
+  try {
+    const name = await saveProject(project, fileName, saveAs);
+    if (name) useStore.setState({ fileName: name });
+  } catch (e) {
+    alert(`Could not save project: ${e instanceof Error ? e.message : e}`);
+  }
 }
 
 export async function open() {
   try {
+    const { project } = useStore.getState();
+    if (project.parts.length && !confirm('Open a project? Unsaved changes to this circuit will be lost.')) return;
     const res = await openProject();
     if (!res) return;
     stopSimulation();

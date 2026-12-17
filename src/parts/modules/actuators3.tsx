@@ -132,16 +132,25 @@ export interface KitSpec {
   opto?: boolean;
 }
 
-function StepperKitArt({ id, running, driver, frame }: { id: string; running: boolean; driver: string; frame: number }) {
+function StepperKitArt({ id, running, driver, frame, pins }: { id: string; running: boolean; driver: string; frame: number; pins: { id: string; y: number }[] }) {
   const view = useView(id) as { deg: number } | undefined;
   const deg = running ? (view?.deg ?? 0) : 0;
   const s = frame === 23 ? 1.2 : 1;
   return (
     <g>
-      <rect x={4} y={10} width={44} height={76} rx={3} fill={driver.startsWith('TB66') || driver.startsWith('DM') || driver.startsWith('TB65') ? '#263238' : '#2e7d32'} />
-      <text x={26} y={90} fontSize={4} fill="#333" textAnchor="middle">
+      <rect x={4} y={8} width={44} height={88} rx={3} fill={driver.startsWith('TB66') || driver.startsWith('DM') || driver.startsWith('TB65') ? '#263238' : '#2e7d32'} />
+      <text x={26} y={14} fontSize={Math.min(4.5, 40 / (driver.length * 0.62))} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={700}>
         {driver}
       </text>
+      {pins.map((p) => (
+        <g key={p.id}>
+          <line x1={0} y1={p.y} x2={6} y2={p.y} stroke={LEG} strokeWidth={1.6} />
+          <rect x={4.5} y={p.y - 2.5} width={5} height={5} rx={0.8} fill="#2a9d3a" stroke="#d4af37" strokeWidth={0.9} />
+          <text x={11.5} y={p.y + 1.4} fontSize={3.8} fill="#fff" fontFamily={FONT} fontWeight={700}>
+            {p.id.replace('-', '−')}
+          </text>
+        </g>
+      ))}
       <path d="M48 48 H62" stroke="#555" strokeWidth={4} />
       <g transform={`translate(104 50) scale(${s}) translate(-104 -50)`}>
         <rect x={62} y={8} width={84} height={84} rx={6} fill="#2b2b2b" stroke="#111" />
@@ -209,7 +218,7 @@ export function stepperKit(k: KitSpec): ComponentDef {
       ctx.probe('angle', () => ((((st.micro / micro) * 1.8) % 360) + 360) % 360);
       ctx.view(() => ({ version: st.micro, deg: (st.micro / micro) * 1.8 }));
     },
-    Render: ({ part, running }) => <StepperKitArt id={part.id} running={running} driver={k.driver} frame={k.frame} />,
+    Render: ({ part, running }) => <StepperKitArt id={part.id} running={running} driver={k.driver} frame={k.frame} pins={pins} />,
   };
 }
 

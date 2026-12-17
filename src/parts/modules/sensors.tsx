@@ -12,19 +12,29 @@ export const headerPins = (ids: string[], x: number, y: number, labels: Record<s
 export const interactive = (running: boolean) => (running ? { 'data-interactive': true, style: { cursor: 'pointer' } } : {});
 export const FONT = "'Nunito', sans-serif";
 
+/** Font size that fits `text` (Nunito 800, ~0.7 em per character, capitals included) into `width`, at most `max`. */
+export const fitFont = (text: string, width: number, max: number) => Math.min(max, width / (Math.max(1, text.length) * 0.7));
+
+/** SVG text props that fit `text` into `width`: shrinks the font down to `min`, then compresses the letters. */
+export function fitText(text: string, width: number, max: number, min = 3.2) {
+  const size = fitFont(text, width, max);
+  return size >= min ? { fontSize: size } : { fontSize: min, textLength: width, lengthAdjust: 'spacingAndGlyphs' as const };
+}
+
 export function Board({ w, h, color = '#1d5aa8', label, pins, y }: { w: number; h: number; color?: string; label: string; pins: string[]; y: number }) {
   return (
     <g>
       <rect x={0} y={0} width={w} height={h} rx={3} fill={color} stroke="#0003" />
       {pins.map((p, i) => (
         <g key={p}>
-          <path d={`M${10 + i * 10} ${y - 4} V${y}`} stroke={LEG} strokeWidth={1.4} />
-          <text x={10 + i * 10} y={y - 7} fontSize={3.8} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
+          <path d={`M${10 + i * 10} ${Math.min(y - 4, h)} V${y}`} stroke={LEG} strokeWidth={1.4} />
+          {/* On the board above its header, sized to the 0.1" pitch so neighbours don't run together. */}
+          <text x={10 + i * 10} y={Math.min(y - 7, h - 3)} fontSize={fitFont(p, 9, 3.8)} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
             {p}
           </text>
         </g>
       ))}
-      <text x={w / 2} y={9} fontSize={5} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
+      <text x={w / 2} y={9} {...fitText(label, w - 6, 5)} fill="#fff" textAnchor="middle" fontFamily={FONT} fontWeight={800}>
         {label}
       </text>
     </g>
